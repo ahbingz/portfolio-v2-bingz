@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tan Bing Jie — Skills Brain</title>
+  <meta name="description" content="An interactive metacognition map of how Tan Bing Jie's skills and knowledge connect.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg0: #07080e;
+      --bg1: #0b0d16;
+      --ink: #eef2ff;
+      --muted: #9aa3bc;
+      --dim: #6b7390;
+      --line: rgba(255,255,255,.08);
+      --glass: rgba(10,12,20,.78);
+      --accent: #d7c4a3;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: var(--bg0); color: var(--ink); font-family: Outfit, "Segoe UI", system-ui, sans-serif; overflow: hidden; }
+    body {
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 45%, #14182a 0%, transparent 70%),
+        radial-gradient(circle at 20% 15%, rgba(90,80,180,.12), transparent 35%),
+        radial-gradient(circle at 80% 80%, rgba(40,90,140,.1), transparent 30%),
+        var(--bg0);
+    }
+    #stage, #view3d { position: fixed; inset: 0; z-index: 1; }
+    #stage svg { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+    #stage svg.dragging, #view3d.dragging { cursor: grabbing; }
+    #view3d canvas { display: block; width: 100%; height: 100%; }
+    body.mode-3d #stage { display: none; }
+    body.mode-2d #view3d { display: none; }
+    #rotate-wrap { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 11px; font-weight: 500; }
+    #rotate-wrap[hidden] { display: none !important; }
+    #rotate-slider { width: 120px; accent-color: var(--accent); cursor: pointer; }
+    .brain-outline { fill: rgba(120,150,200,.03); stroke: rgba(160,190,230,.1); stroke-width: 1.15; }
+    .brain-fold { fill: none; stroke: rgba(160,190,230,.055); stroke-width: .8; }
+    #qc-status { display: none !important; }
+    .hull { fill-opacity: .07; stroke-opacity: .28; stroke-width: 1.1; pointer-events: none; }
+    .synapse-glow { fill: none; stroke-linecap: round; opacity: .22; }
+    .synapse { fill: none; stroke-linecap: round; }
+    .pulse { pointer-events: none; }
+    .neuron-halo { opacity: .35; pointer-events: none; }
+    .neuron-core { cursor: pointer; }
+    .neuron-spec { pointer-events: none; }
+    .neuron-label {
+      font-family: Outfit, "Segoe UI", sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      fill: #e8edff;
+      paint-order: stroke;
+      stroke: rgba(7,8,14,.85);
+      stroke-width: 3px;
+      stroke-linejoin: round;
+      pointer-events: none;
+      text-anchor: middle;
+    }
+    .neuron-label.small { font-size: 10px; fill: #c9d0e6; }
+    .link-label {
+      font-size: 9.5px;
+      font-weight: 500;
+      fill: #d7c4a3;
+      paint-order: stroke;
+      stroke: rgba(7,8,14,.9);
+      stroke-width: 3px;
+      text-anchor: middle;
+      pointer-events: none;
+      opacity: 0;
+    }
+    .link-label.on { opacity: 1; }
+    .forming-ring { fill: none; stroke-dasharray: 3 3; opacity: .8; pointer-events: none; }
+
+    header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 6;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+      padding: 18px 22px 0 22px; pointer-events: none;
+    }
+    header > * { pointer-events: auto; }
+    .brand h1 {
+      font-family: "Source Serif 4", Georgia, serif;
+      font-weight: 600; font-size: 26px; letter-spacing: -.02em; line-height: 1.15;
+      color: #f4efe6;
+    }
+    .brand p { margin-top: 4px; color: var(--muted); font-size: 13px; font-weight: 400; max-width: 540px; line-height: 1.45; }
+    .brand .eyebrow { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: 4px; }
+    .toolbar { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+    .search-wrap { position: relative; }
+    #search {
+      width: 260px; height: 36px; border-radius: 999px; border: 1px solid var(--line);
+      background: var(--glass); color: var(--ink); padding: 0 14px 0 36px;
+      font: 500 13px Outfit, sans-serif; outline: none; backdrop-filter: blur(12px);
+    }
+    #search:focus { border-color: rgba(215,196,163,.5); }
+    .search-wrap svg { position: absolute; left: 12px; top: 9px; width: 16px; height: 16px; opacity: .55; }
+    #search-results {
+      display: none; position: absolute; right: 0; top: 42px; width: 280px;
+      background: var(--glass); border: 1px solid var(--line); border-radius: 12px;
+      backdrop-filter: blur(16px); overflow: hidden; box-shadow: 0 16px 40px rgba(0,0,0,.4);
+    }
+    #search-results button {
+      display: block; width: 100%; text-align: left; background: none; border: 0;
+      color: var(--ink); padding: 8px 12px; font: 500 13px Outfit, sans-serif; cursor: pointer;
+    }
+    #search-results button:hover, #search-results button.active { background: rgba(255,255,255,.06); }
+    #search-results em { color: var(--dim); font-style: normal; font-size: 11px; margin-left: 8px; }
+    .controls { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+    .btn {
+      height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line);
+      background: var(--glass); color: var(--ink); font: 500 12px Outfit, sans-serif;
+      cursor: pointer; backdrop-filter: blur(12px);
+    }
+    .btn:hover { border-color: rgba(255,255,255,.2); }
+    .btn.on { background: rgba(215,196,163,.16); border-color: rgba(215,196,163,.45); color: #f4efe6; }
+    #filters {
+      position: static; display: flex; flex-wrap: wrap; gap: 6px; max-width: 540px; margin-top: 12px;
+    }
+    .pill {
+      height: 26px; padding: 0 10px 0 8px; border-radius: 999px; border: 1px solid var(--line);
+      background: var(--glass); color: var(--ink); font: 500 11px Outfit, sans-serif;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; backdrop-filter: blur(10px);
+    }
+    .pill.off { opacity: .4; }
+    .swatch { width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 8px currentColor; }
+    #insights {
+      position: fixed; left: 18px; bottom: 18px; z-index: 6; width: min(380px, calc(100vw - 36px));
+      background: var(--glass); border: 1px solid var(--line); border-radius: 16px;
+      backdrop-filter: blur(16px); padding: 14px 16px 12px; box-shadow: 0 16px 50px rgba(0,0,0,.35);
+    }
+    #insights h2 { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: 8px; }
+    #insights details { border-top: 1px solid var(--line); padding: 8px 0 2px; }
+    #insights details:first-of-type { border-top: 0; padding-top: 0; }
+    #insights summary { cursor: pointer; list-style: none; font-weight: 600; font-size: 13px; color: #f0f3ff; }
+    #insights summary::-webkit-details-marker { display: none; }
+    #insights summary::before { content: "▸"; color: var(--accent); display: inline-block; width: 14px; font-size: 11px; }
+    #insights details[open] summary::before { content: "▾"; }
+    #insights p { color: var(--muted); font-size: 12.5px; line-height: 1.5; margin: 6px 0 2px 14px; }
+    #insights .hint { color: var(--dim); font-size: 11px; margin-top: 8px; }
+    #panel {
+      position: fixed; top: 18px; right: 18px; bottom: 18px; z-index: 7; width: min(380px, calc(100vw - 36px));
+      background: var(--glass); border: 1px solid var(--line); border-radius: 16px;
+      backdrop-filter: blur(18px); padding: 20px 22px; overflow: auto;
+      box-shadow: 0 16px 50px rgba(0,0,0,.4); transform: translateX(120%); opacity: 0;
+      transition: transform .28s ease, opacity .28s ease; display: none;
+    }
+    #panel.open { display: block; transform: translateX(0); opacity: 1; }
+    #panel .close {
+      position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border-radius: 50%;
+      border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; font-size: 18px;
+    }
+    #panel .region-tag {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 11px; letter-spacing: .06em;
+      text-transform: uppercase; color: var(--muted); font-weight: 600; margin-bottom: 8px;
+    }
+    #panel h2 { font-family: "Source Serif 4", Georgia, serif; font-size: 24px; font-weight: 600; line-height: 1.2; margin: 0 8px 6px 0; }
+    #panel .years { color: var(--accent); font-size: 12px; font-weight: 600; margin-bottom: 12px; }
+    #panel .evidence { color: #d5dbed; font-size: 13.5px; line-height: 1.55; margin-bottom: 16px; }
+    #panel h3 { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 8px 0 8px; }
+    .conn { display: block; width: 100%; text-align: left; background: rgba(255,255,255,.03); border: 1px solid var(--line);
+      border-radius: 10px; padding: 8px 10px; margin: 0 0 6px; color: var(--ink); cursor: pointer; font: 500 13px Outfit, sans-serif; }
+    .conn:hover { background: rgba(255,255,255,.07); }
+    .conn b { display: block; font-weight: 600; }
+    .conn span { display: block; color: var(--accent); font-size: 11.5px; font-weight: 500; margin-top: 2px; }
+    .plan-box {
+      border: 1px dashed rgba(215,196,163,.4); background: rgba(215,196,163,.07);
+      border-radius: 12px; padding: 12px 14px; margin: 0 0 16px;
+    }
+    .plan-box .status {
+      display: inline-block; font-size: 10px; letter-spacing: .08em; text-transform: uppercase;
+      font-weight: 700; color: #1a140c; background: var(--accent); border-radius: 999px; padding: 2px 8px; margin-bottom: 8px;
+    }
+    .plan-box p { color: #d5dbed; font-size: 13px; line-height: 1.5; margin: 0 0 8px; }
+    .plan-box a { color: #f0d9b0; font-size: 12.5px; font-weight: 600; }
+    .legend {
+      position: fixed; right: 22px; bottom: 18px; z-index: 5; color: var(--dim); font-size: 11px; line-height: 1.5;
+      text-align: right; max-width: 240px;
+    }
+    .legend strong { color: var(--muted); font-weight: 600; }
+    @media (max-width: 900px) {
+      header { flex-direction: column; }
+      .toolbar { align-items: stretch; width: 100%; }
+      #search { width: 100%; }
+      #insights { width: calc(100vw - 24px); left: 12px; bottom: 12px; max-height: 28vh; overflow: auto; }
+      #panel { top: auto; height: 52vh; }
+      .legend { display: none; }
+      .brand h1 { font-size: 22px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pulse { display: none; }
+      #panel { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="view3d" aria-label="3D skills brain"></div>
+  <div id="stage" aria-label="2D skills brain"></div>
+  <header>
+    <div class="brand">
+      <div class="eyebrow">Metacognition map</div>
+      <h1>Tan Bing Jie — Skills Brain</h1>
+      <p>What he knows, and how it links. Right-click and hold to rotate, scroll to zoom, left-drag to pan. Click a neuron for evidence. Dim nodes are skills still forming.</p>
+      <div id="filters" aria-label="Brain regions"></div>
+    </div>
+    <div class="toolbar">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3"/></svg>
+        <input id="search" type="search" placeholder="Search skills…" autocomplete="off" aria-label="Search skills">
+        <div id="search-results" role="listbox"></div>
+      </div>
+      <div class="controls">
+        <button class="btn on" id="btn-3d" type="button" aria-pressed="true">3D</button>
+        <button class="btn" id="btn-2d" type="button" aria-pressed="false">2D</button>
+        <button class="btn on" id="btn-spin" type="button" aria-pressed="true">Auto-spin</button>
+        <button class="btn" id="btn-hubs" type="button" aria-pressed="false">Core skills</button>
+        <button class="btn" id="btn-reset" type="button">Reset view</button>
+      </div>
+      <div class="rotate-wrap" id="rotate-wrap" hidden>
+        <label for="rotate-slider">Rotate</label>
+        <input id="rotate-slider" type="range" min="0" max="360" value="0" aria-label="Rotate the 2D map">
+      </div>
+    </div>
+  </header>
+  <aside id="insights">
+    <h2>How the map reads</h2>
+    <div id="insight-list"></div>
+    <p class="hint">Right-click and hold to rotate. Scroll zooms; left-drag pans or moves a neuron. Hover for synapses; click for evidence. In 2D, Q/E or the slider also rotate.</p>
+  </aside>
+  <aside id="panel" aria-live="polite"></aside>
+  <div class="legend" id="legend-slot"><strong>Right-click and hold</strong> to rotate<br><strong>Scroll</strong> to zoom · <strong>Left-drag</strong> to pan or move a neuron<br><strong>Dim, dashed</strong> = forming, not done yet</div>
+<script>
+/* Tan Bing Jie skills brain — data and app. Facts from his tailored resume, case studies and 21-week plan. */
+(function () {
+  const PLAN = "https://cursor.com/canvas/store-232f4ce9-3735-4d6f-86bd-49732e33b018/25c19ddf-b7bd-41c3-baa1-c7a7b37b7103";
+
+  const REGIONS = [
+    { id: "ld", name: "Learning Design", color: "#3ecfcf" },
+    { id: "teach", name: "Teaching & Facilitation", color: "#e8b84a" },
+    { id: "media", name: "Media Production", color: "#e85d9a" },
+    { id: "tech", name: "Tech & LMS", color: "#5b8cff" },
+    { id: "ai", name: "AI", color: "#a78bfa" },
+    { id: "biz", name: "Business & Analytics", color: "#34d399" },
+    { id: "personal", name: "Personal interests", color: "#fb923c" },
+    { id: "forming", name: "Forming skills", color: "#8b93a7" }
+  ];
+
+  const ANCHOR = {
+    ld: [0, 16],
+    teach: [-420, -280],
+    media: [-440, 290],
+    tech: [420, -260],
+    ai: [440, 290],
+    biz: [50, -400],
+    personal: [-50, 430],
+    forming: [520, 20]
+  };
+  const HOME_ANCHOR = {
+    "teaching-practice": [-540, -370],
+    "learning-analytics": [300, -440],
+    "python-ml": [560, 110],
+    "service-design": [-200, -30]
+  };
+
+  const NODES = [
+    { id: "adult-learning", name: "Adult learning principles", label: "Adult learning principles", region: "ld", years: "2013–present",
+      evidence: "Grounded in the WSQ Diploma in Adult and Continuing Education (DACE, Institute for Adult Learning, 2013–14) and deepened by a Master in Adult Education at SUSS (2019–21). These principles run through his curriculum, instructional design and faculty work." },
+    { id: "instructional-design", name: "Instructional design", label: "Instructional design", region: "ld", years: "2013–present",
+      evidence: "Moved from assisting instructional design as a content developer (2010–12) to Instructional Designer at ST e-Services (2013–16), designing learner-centred, technology-enabled courseware with subject-matter experts. The practice continues in learning design at SIM." },
+    { id: "curriculum-design", name: "Curriculum design", region: "ld", years: "2016–present",
+      evidence: "Designed WDA-compliant curriculum at Flight Centre (2016–17) from learning needs analysis. At SIM he designs and adapts course materials with faculty, including curriculum and assessment plans." },
+    { id: "needs-analysis", name: "Learning needs analysis", label: "Learning needs analysis", region: "ld", years: "2016–17, and ongoing",
+      evidence: "Used market research and learning needs analysis to inform WDA-compliant curriculum at Flight Centre. The habit of starting from learner and stakeholder need continues in later design work." },
+    { id: "assessment-design", name: "Assessment design", region: "ld", years: "SIM, including 2022–23 work",
+      evidence: "Translates learning outcomes into assessments and structured activities with faculty. This includes assessment plans for graduate programmes." },
+    { id: "blended-online", name: "Blended and online learning", label: "Blended & online learning", region: "ld", years: "2017–present",
+      evidence: "Designs classroom, blended and online learning at SIM, turning outcomes into online lessons, activities and digital assets." },
+    { id: "sme-partnership", name: "Faculty and SME partnership", label: "Faculty & SME partnership", region: "ld", years: "2013–present",
+      evidence: "A constant method: consulting subject-matter experts at ST e-Services, collaborating at Flight Centre, and partnering with faculty at SIM so designs can actually be taught." },
+    { id: "evaluation", name: "Evaluation and improvement", label: "Evaluation & improvement", region: "ld", years: "2013–present",
+      evidence: "Designed evaluation activities and reviewed graduate and stakeholder feedback at ST e-Services; ran course-effectiveness reviews at Flight Centre; uses module feedback in curriculum work at SIM." },
+    { id: "lxd", name: "Learning experience design", label: "Learning experience design", region: "ld", years: "2017–present",
+      evidence: "Partners with faculty to shape end-to-end learning journeys across modes, from outcomes through storyboarded assets to delivery and review." },
+
+    { id: "dace", name: "WSQ DACE", region: "teach", years: "2013–14",
+      evidence: "WSQ Diploma in Adult and Continuing Education, Institute for Adult Learning. It meets SSG Adult Educator requirements and already recognises him as a WSQ Curriculum Developer. This is the formal base for his adult-learning practice." },
+    { id: "master-ae", name: "Master in Adult Education", label: "Master in Adult Education", region: "teach", years: "2019–21",
+      evidence: "Master in Adult Education, Singapore University of Social Sciences. Deepens theory and reflective practice on top of DACE, completed while he was already working as a learning designer." },
+    { id: "training-delivery", name: "Training delivery", region: "teach", years: "From about 2005",
+      evidence: "Has taught and trained since the mid-2000s: school ICT and enrichment programmes, software application training, then lecturer and user enablement in corporate and higher-education settings." },
+    { id: "lecturer-enablement", name: "Lecturer and user enablement", label: "Lecturer & user enablement", region: "teach", years: "Especially 2016–present",
+      evidence: "Trained lecturers on course content and delivery at Flight Centre. At SIM he plans and runs user training on teaching tools and platforms, including onboarding for LMS features." },
+    { id: "languages", name: "English and Mandarin", region: "teach", years: "Professional use",
+      evidence: "English and Mandarin, spoken and written. Used throughout teaching, training and stakeholder work in Singapore." },
+
+    { id: "multimedia-education", name: "Multimedia qualifications", label: "Multimedia qualifications", region: "media", years: "2000–08",
+      evidence: "Diploma in Multimedia & Infocomm Technology, Nanyang Polytechnic (2000–03), and a Bachelor in Multimedia Technology and Design, SUSS (2006–08). The formal base for later production work." },
+    { id: "multimedia-dev", name: "Multimedia development", region: "media", years: "2005–present",
+      evidence: "Career began as a multimedia specialist and content developer from 2005, at Asknlearn and later ST e-Services. Produced teaching aids, rapid e-learning, recordings and animated presentations before moving into instructional design." },
+    { id: "video-production", name: "Video production", region: "media", years: "From 2005; coordinated at SIM from about 2022",
+      evidence: "Event videography in early school-facing roles. Later designed and coordinated video and e-learning production at SIM, including introductory and explainer videos." },
+    { id: "animation-elearning", name: "Animation and rapid e-learning", label: "Animation & rapid e-learning", region: "media", years: "2010–present",
+      evidence: "Produced rapid e-learning, simple modules and animated presentations as a content developer, then led multimedia e-content (video and animation) as an instructional designer. Later work includes interactive e-learning and SCORM packages." },
+    { id: "storyboarding", name: "Storyboarding", region: "media", years: "Across media and design roles",
+      evidence: "The practical hinge between visual sequences and instructional design: planning what the learner sees and does before production, including photography workshop boards." },
+    { id: "photography", name: "Photography", region: "media", years: "From 2005",
+      evidence: "Event photography in early roles, plus photography workshops and visual storyboarding. A still-image craft that feeds framing, lighting and visual clarity in video." },
+    { id: "adobe-suite", name: "Adobe Creative Suite", region: "media", years: "Long-standing toolkit",
+      evidence: "Photoshop, Illustrator and Premiere Pro for image, motion and video work, used across e-learning and video production." },
+    { id: "biz-maths-videos", name: "Business Maths videos", region: "media", years: "SIM",
+      evidence: "Explainer videos for Business Maths, produced as part of SIM video and e-learning work. A clear example of media craft in the service of a curriculum." },
+
+    { id: "lms-admin", name: "LMS administration", region: "tech", years: "2005–present",
+      evidence: "Implemented and administered LMS platforms in schools, including a Vietnam roll-out, supported LMS operations at ST e-Services, and supports LMS administration, repositories and accessibility at SIM." },
+    { id: "canvas-migration", name: "Canvas migration support", label: "Canvas migration support", region: "tech", years: "SIM",
+      evidence: "Supported the move from D2L to Canvas — content and repository work, stakeholder coordination, and staff training. Supported the migration; did not lead it." },
+    { id: "virtual-classroom", name: "Virtual and smart classrooms", label: "Virtual & smart classrooms", region: "tech", years: "ST e-Services, 2010–16",
+      evidence: "Supported virtual-classroom recording and activity management as a content developer, then managed virtual training institute and smart classroom environments and trained users on those systems." },
+    { id: "edtech-eval", name: "EdTech evaluation", region: "tech", years: "2017–present",
+      evidence: "At SIM, identifies, evaluates and recommends educational technology to meet delivery needs and improve the learner experience." },
+    { id: "authoring-tools", name: "Content authoring and portals", label: "Authoring & portals", region: "tech", years: "2010–present",
+      evidence: "Support for content authoring tools and a learning portal at ST e-Services, plus organisation of course content repositories at SIM." },
+    { id: "basic-programming", name: "Basic programming", region: "tech", years: "Earlier technical base",
+      evidence: "Some grounding in Java and jQuery. Enough to read structure and logic, not yet a data or machine-learning practice." },
+
+    { id: "genai-prompting", name: "Generative AI and prompting", label: "GenAI and prompting", region: "ai", years: "2026",
+      evidence: "Google AI Essentials, Google Prompting Essentials, Introduction to Generative AI, and Microsoft Copilot — all 2026. Practical prompting for research, writing, content and analysis." },
+    { id: "agentic-ai", name: "Agentic AI", region: "ai", years: "August 2026",
+      evidence: "Certified Agentic AI Professional, AgileAsia with SUTD (August 2026). Concepts for more autonomous AI workflows in learning design." },
+    { id: "ai-fluency-edu", name: "AI fluency for educators", region: "ai", years: "August–September 2026",
+      evidence: "Anthropic Teaching AI Fluency and AI Fluency for Educators, part of a 2026 Anthropic Academy set. Aimed at helping educators and learners use AI carefully and well." },
+    { id: "chatbot-learning", name: "Chatbot for learning", region: "ai", years: "About 2019–21, SIM",
+      evidence: "Led SIM's AI Chatbot for Learning project: worked with faculty to map conversational pathways, multimedia and formative checks." },
+    { id: "ai-videography", name: "AI-assisted videography", region: "ai", years: "June 2026",
+      evidence: "WSQ certificate, Mastering the Art of Using AI in Videography (June 2026). Connects new AI tools to a long-standing video practice." },
+    { id: "ai-learning-design", name: "AI-enabled learning design", label: "AI-enabled learning design", region: "ai", years: "2026, building on earlier chatbot work",
+      evidence: "The point where the 2026 credentials meet day-to-day design: using generative, prompt and agentic methods to plan, draft and produce learning — still guided by adult-learning principles." },
+    { id: "local-llms", name: "Local LLMs (LM Studio)", label: "Local LLMs", region: "ai", years: "Current personal practice",
+      evidence: "Runs local language models in LM Studio. Private, hands-on practice that sits beside the formal 2026 AI study." },
+
+    { id: "wda-compliance", name: "WDA/SSG-aligned curriculum", label: "WDA/SSG curriculum", region: "biz", years: "Flight Centre, 2016–17",
+      evidence: "Designed curriculum aligned to Workforce Development Agency requirements (now SkillsFuture Singapore), working with government framework rules as well as subject-matter experts." },
+    { id: "stakeholder-coord", name: "Stakeholder and production coordination", label: "Stakeholder coordination", region: "biz", years: "2013–present",
+      evidence: "Managed content-development schedules and multi-stakeholder delivery as an instructional designer, and coordinates internal and external stakeholders at SIM so digital materials arrive on time." },
+
+    { id: "trading-analysis", name: "Market and trade analysis", label: "Market & trade analysis", region: "personal", years: "Personal interest",
+      evidence: "Analyses XAUUSD and related market structure, including work in MetaTrader 5. A personal analytical habit — pattern, risk and review — not a professional trading credential." },
+    { id: "pokemon-grading", name: "Pokémon card grading", region: "personal", years: "Personal interest",
+      evidence: "Studies card grading and condition, including a live camera feed for close inspection. A careful eye for detail and image quality." },
+
+    { id: "python-ml", name: "Python and data / ML", label: "Python and data/ML", region: "forming", home: "tech", years: "Forming · weeks 1–8",
+      evidence: "A practical gap. Basic programming is a start, but hands-on Python, data work and simple machine learning would support learning analytics, local-model work, and more ambitious AI tools.",
+      plan: { weeks: "Weeks 1–8", status: "Not done yet",
+        project: "A Python notebook analysing course or quiz data, plus a scikit-learn classifier for learner feedback or at-risk patterns." } },
+    { id: "service-design", name: "Service design and UX", label: "Service design & UX", region: "forming", home: "ld", years: "Forming · weeks 9–12",
+      evidence: "Figma, Miro, journey mapping and design workshops. Would give learning-experience work a shared workshop language, especially for service-design-oriented roles.",
+      plan: { weeks: "Weeks 9–12", status: "Not done yet",
+        project: "A learner-journey map of an onboarding course in Figma or Miro." } },
+    { id: "learning-analytics", name: "Learning analytics", region: "forming", home: "biz", years: "Forming · weeks 13–17",
+      evidence: "Evaluation and LMS work already produce feedback and usage traces. A dedicated analytics practice would turn those into clearer evidence of learning impact.",
+      plan: { weeks: "Weeks 13–17", status: "Not done yet",
+        project: "A one-course learning-analytics dashboard with an ethics and privacy note." } },
+    { id: "teaching-practice", name: "Teaching practice", region: "forming", home: "teach", years: "Forming · weeks 18–21",
+      evidence: "DACE already recognises him as a WSQ Curriculum Developer. This forming node is teaching practice on top of that, not a missing base credential. ACLP 3.0 is an optional SkillsFuture-claimable upgrade, worth it only if a role asks for a current IAL facilitation certificate.",
+      plan: { weeks: "Weeks 18–21", status: "Not done yet",
+        project: "A 15–20 minute teaching demo or micro-lesson with a constructively aligned lesson plan." } }
+  ];
+
+  const LINKS = [
+    ["dace", "adult-learning", "Foundation from the DACE diploma", 3],
+    ["dace", "training-delivery", "Adult-educator practice from DACE", 2],
+    ["dace", "teaching-practice", "Practice work sits on top of DACE", 2],
+    ["dace", "curriculum-design", "Recognised as WSQ Curriculum Developer", 2],
+    ["master-ae", "adult-learning", "Master's deepens adult-learning theory", 3],
+    ["master-ae", "curriculum-design", "Postgraduate study informs course design", 2],
+    ["master-ae", "evaluation", "Reflective practice feeds evaluation", 2],
+    ["master-ae", "teaching-practice", "Master's plus a teaching-practice portfolio", 1],
+    ["adult-learning", "instructional-design", "Principles guide instructional design", 3],
+    ["adult-learning", "curriculum-design", "Principles that shape course design", 3],
+    ["adult-learning", "assessment-design", "Outcomes and assessment share the same principles", 2],
+    ["adult-learning", "lxd", "Journeys designed for adult learners", 2],
+    ["instructional-design", "curriculum-design", "ID methods used in curriculum work", 3],
+    ["instructional-design", "storyboarding", "From narrative frames to learning sequences", 3],
+    ["instructional-design", "blended-online", "ID applied across classroom and online", 3],
+    ["instructional-design", "animation-elearning", "Multimedia courseware from an ID role", 2],
+    ["instructional-design", "sme-partnership", "Designs made with SMEs and faculty", 3],
+    ["curriculum-design", "needs-analysis", "Needs analysis informs the curriculum", 3],
+    ["curriculum-design", "assessment-design", "Course design includes assessment design", 3],
+    ["curriculum-design", "wda-compliance", "Flight Centre curriculum met WDA rules", 3],
+    ["curriculum-design", "blended-online", "Curriculum expressed in several modes", 2],
+    ["needs-analysis", "wda-compliance", "Analysis used to meet framework rules", 2],
+    ["needs-analysis", "lxd", "Journeys should start from real need", 2],
+    ["needs-analysis", "service-design", "Journey mapping would extend needs analysis", 2],
+    ["assessment-design", "evaluation", "Assessment and feedback close the loop", 2],
+    ["assessment-design", "sme-partnership", "Assessments shaped with faculty", 2],
+    ["blended-online", "lxd", "Experience design across modes", 2],
+    ["blended-online", "lms-admin", "Online delivery sits on the LMS", 2],
+    ["blended-online", "video-production", "Video assets for blended modules", 2],
+    ["sme-partnership", "lecturer-enablement", "Partnership continues as enablement", 3],
+    ["sme-partnership", "chatbot-learning", "Faculty helped map chatbot pathways", 2],
+    ["sme-partnership", "stakeholder-coord", "Faculty work is one strand of coordination", 2],
+    ["sme-partnership", "service-design", "Workshop tools for faculty co-design", 2],
+    ["evaluation", "learning-analytics", "Evaluation practice would feed analytics", 3],
+    ["evaluation", "lxd", "Reviews improve the learning experience", 1],
+    ["lxd", "service-design", "UX and service design would sharpen journeys", 3],
+    ["training-delivery", "lecturer-enablement", "Training work became staff enablement", 3],
+    ["training-delivery", "multimedia-dev", "Early roles mixed training and media", 2],
+    ["training-delivery", "languages", "Delivers training in English and Mandarin", 2],
+    ["lecturer-enablement", "canvas-migration", "Staff training was part of migration support", 3],
+    ["lecturer-enablement", "lms-admin", "Enablement is how the LMS is used", 2],
+    ["lecturer-enablement", "ai-fluency-edu", "AI fluency is a new enablement strand", 2],
+    ["lecturer-enablement", "virtual-classroom", "Trained users on virtual classroom systems", 2],
+    ["lecturer-enablement", "service-design", "Figma and Miro for enablement workshops", 1],
+    ["teaching-practice", "training-delivery", "A micro-lesson would show teaching practice", 2],
+    ["teaching-practice", "lecturer-enablement", "Practice work supports lecturer-facing roles", 1],
+    ["languages", "sme-partnership", "Works with faculty in both languages", 1],
+    ["multimedia-education", "multimedia-dev", "Diplomas underpin multimedia practice", 3],
+    ["multimedia-education", "adobe-suite", "Formal study of multimedia tools", 2],
+    ["multimedia-dev", "video-production", "Maker skills behind later video work", 3],
+    ["multimedia-dev", "animation-elearning", "Rapid e-learning grew from multimedia", 3],
+    ["multimedia-dev", "photography", "Still and moving image from the same roots", 2],
+    ["multimedia-dev", "storyboarding", "Production starts with a storyboard", 3],
+    ["multimedia-dev", "instructional-design", "A developer path into instructional design", 2],
+    ["video-production", "biz-maths-videos", "Business Maths as a SIM video example", 3],
+    ["video-production", "ai-videography", "AI videography extends video craft", 3],
+    ["video-production", "adobe-suite", "Premiere and related tools for video", 3],
+    ["video-production", "photography", "Framing and light carry across", 2],
+    ["video-production", "stakeholder-coord", "Production is coordinated with stakeholders", 2],
+    ["animation-elearning", "authoring-tools", "Authoring tools make the modules", 3],
+    ["animation-elearning", "adobe-suite", "Motion and graphic tools in the suite", 2],
+    ["storyboarding", "video-production", "Boards before the shoot or edit", 2],
+    ["storyboarding", "photography", "Visual boards for photography workshops", 2],
+    ["storyboarding", "biz-maths-videos", "Explainers planned as visual sequences", 2],
+    ["photography", "pokemon-grading", "A careful eye for image and condition", 1],
+    ["adobe-suite", "photography", "Photoshop in the photography toolkit", 2],
+    ["biz-maths-videos", "blended-online", "Explainers used in blended study", 2],
+    ["biz-maths-videos", "curriculum-design", "Videos in the service of a course", 1],
+    ["lms-admin", "canvas-migration", "LMS practice applied to the Canvas move", 3],
+    ["lms-admin", "authoring-tools", "Portals, repositories and authoring sit together", 2],
+    ["lms-admin", "virtual-classroom", "Virtual classrooms beside the LMS", 2],
+    ["lms-admin", "learning-analytics", "LMS data is where analytics would start", 3],
+    ["canvas-migration", "stakeholder-coord", "Migration support included coordination", 2],
+    ["canvas-migration", "edtech-eval", "A major platform change in the EdTech landscape", 1],
+    ["virtual-classroom", "training-delivery", "Ran recording and activity management", 1],
+    ["edtech-eval", "blended-online", "Tool choices support delivery modes", 2],
+    ["edtech-eval", "ai-learning-design", "Evaluating AI as a learning technology", 2],
+    ["basic-programming", "python-ml", "A first coding base for Python", 3],
+    ["basic-programming", "authoring-tools", "Early web skills beside authoring", 1],
+    ["genai-prompting", "ai-learning-design", "Prompting applied to learning design", 3],
+    ["genai-prompting", "agentic-ai", "From prompts toward agentic workflows", 2],
+    ["genai-prompting", "local-llms", "Formal study beside local practice", 2],
+    ["agentic-ai", "ai-learning-design", "Agentic methods for design workflows", 3],
+    ["agentic-ai", "chatbot-learning", "Conversational tools meet agentic ideas", 2],
+    ["ai-fluency-edu", "ai-learning-design", "Educator fluency guides AI use in learning", 3],
+    ["ai-fluency-edu", "genai-prompting", "Fluency frameworks sit with prompting skill", 2],
+    ["chatbot-learning", "ai-learning-design", "Chatbot work prefigures AI-enabled design", 3],
+    ["chatbot-learning", "blended-online", "A conversational tool beside class and self-study", 2],
+    ["chatbot-learning", "instructional-design", "Pedagogical guidance on a learning tool", 2],
+    ["ai-videography", "ai-learning-design", "AI production methods in the design toolkit", 2],
+    ["ai-videography", "genai-prompting", "Videography cert sits with wider AI study", 1],
+    ["ai-learning-design", "instructional-design", "AI methods still rest on instructional design", 3],
+    ["ai-learning-design", "adult-learning", "AI use still judged by adult-learning sense", 2],
+    ["local-llms", "python-ml", "Local models would go further with Python", 2],
+    ["local-llms", "ai-learning-design", "Personal practice can feed design work", 1],
+    ["stakeholder-coord", "curriculum-design", "Programme work is coordinated with faculty", 1],
+    ["learning-analytics", "python-ml", "Analytics work needs data skills", 2],
+    ["trading-analysis", "python-ml", "Market analysis would be stronger with data skills", 2],
+    ["pokemon-grading", "photography", "Live camera work sits with a photographer's eye", 1]
+  ];
+
+  const INSIGHTS = [
+    { t: "The centre is a trio, not a toolset",
+      b: "Adult learning principles, instructional design, and faculty partnership sit at the hub. Curriculum, assessment, enablement and even the chatbot for learning all hang off this trio rather than off any single platform." },
+    { t: "A few skills do the bridging",
+      b: "Storyboarding is the hinge between multimedia craft and instructional design. Lecturer enablement is how teaching meets the LMS. AI-assisted videography and the chatbot for learning are the newer bridges from AI study back into production and pedagogy." },
+    { t: "The early maker years are still at work",
+      b: "The multimedia diploma and bachelor, and the 2005–2012 production roles, are not a previous career. They are why video, animation, photography and e-learning still have a maker’s hand, not only a coordination hand." },
+    { t: "The 2026 AI study attaches to practice already in place",
+      b: "Prompting and agentic ideas land on learning design; the videography certificate lands on a long video practice; AI fluency for educators lands on lecturer enablement. Local models are personal practice in the same loop, not a separate island." },
+    { t: "Four forming skills would open the most new links",
+      b: "A 21-week plan is already laid out, and none of its projects is done yet. Python and data work (weeks 1–8) would feed learning analytics (weeks 13–17), and also connect market analysis and local LLMs. Service design (weeks 9–12) would give learning-experience work a shared workshop language. Weeks 18–21 are teaching practice — a micro-lesson and aligned plan — on top of DACE, which already recognises him as a WSQ Curriculum Developer. ACLP 3.0 is optional, only if a role asks for a current facilitation certificate." }
+  ];
+  const regionById = Object.fromEntries(REGIONS.map(r => [r.id, r]));
+  const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const errors = [];
+  window.addEventListener("error", ev => errors.push(String(ev.message || ev)));
+
+  function colourMix(a, b) {
+    const h = s => s.replace("#","").match(/.{2}/g).map(x => parseInt(x, 16));
+    const A = h(a), B = h(b);
+    return "#" + [0,1,2].map(i => Math.round((A[i]+B[i])/2).toString(16).padStart(2,"0")).join("");
+  }
+  function convexHull(pts) {
+    const p = pts.slice().sort((u,v) => u[0]-v[0] || u[1]-v[1]);
+    if (p.length < 3) return p;
+    const cross = (o,a,b) => (a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+    const lower = [];
+    for (const pt of p) {
+      while (lower.length >= 2 && cross(lower[lower.length-2], lower[lower.length-1], pt) <= 0) lower.pop();
+      lower.push(pt);
+    }
+    const upper = [];
+    for (let i = p.length-1; i >= 0; i--) {
+      const pt = p[i];
+      while (upper.length >= 2 && cross(upper[upper.length-2], upper[upper.length-1], pt) <= 0) upper.pop();
+      upper.push(pt);
+    }
+    upper.pop(); lower.pop();
+    return lower.concat(upper);
+  }
+  function hullPad(hull, pad) {
+    if (!hull.length) return "";
+    const cx = hull.reduce((s,p)=>s+p[0],0)/hull.length;
+    const cy = hull.reduce((s,p)=>s+p[1],0)/hull.length;
+    const pts = hull.map(([x,y]) => {
+      const dx = x-cx, dy = y-cy, n = Math.hypot(dx,dy) || 1;
+      return [x + dx/n*pad, y + dy/n*pad];
+    });
+    return pts.map((p,i) => (i?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ") + " Z";
+  }
+  function linkPath(a, b) {
+    const dx = b.x-a.x, dy = b.y-a.y;
+    const mx = (a.x+b.x)/2, my = (a.y+b.y)/2;
+    const nx = -dy, ny = dx, len = Math.hypot(nx,ny) || 1;
+    const bow = Math.min(28, Math.hypot(dx,dy)*0.12);
+    return `M${a.x},${a.y} Q${mx+nx/len*bow},${my+ny/len*bow} ${b.x},${b.y}`;
+  }
+  function pointOnPath(a, b, t) {
+    const dx = b.x-a.x, dy = b.y-a.y;
+    const mx = (a.x+b.x)/2, my = (a.y+b.y)/2;
+    const nx = -dy, ny = dx, len = Math.hypot(nx,ny) || 1;
+    const bow = Math.min(28, Math.hypot(dx,dy)*0.12);
+    const cx = mx+nx/len*bow, cy = my+ny/len*bow;
+    const u = 1-t;
+    return { x: u*u*a.x + 2*u*t*cx + t*t*b.x, y: u*u*a.y + 2*u*t*cy + t*t*b.y };
+  }
+
+  // --- mini force / zoom / drag (used when D3 is absent) ---
+  function MiniSim(nodes, links, opts) {
+    this.nodes = nodes; this.links = links; this.alpha = 1; this.alphaDecay = 0.022; this.velDecay = 0.6;
+    this.running = true; this.tickCb = null; this._id = 0;
+    this.kLink = opts.kLink || 0.035; this.charge = opts.charge || -260; this.collide = opts.collide || 14;
+    this.cluster = opts.cluster || 0.1;
+  }
+  MiniSim.prototype.on = function(_, cb){ this.tickCb = cb; return this; };
+  MiniSim.prototype.alphaTarget = function(v){ if (v!=null) { this.alpha = Math.max(this.alpha, v+0.3); this.play(); } return this; };
+  MiniSim.prototype.restart = function(){ this.alpha = 1; this.play(); return this; };
+  MiniSim.prototype.stop = function(){ this.running = false; cancelAnimationFrame(this._id); };
+  MiniSim.prototype.play = function(){
+    if (this.running && this._id) return;
+    this.running = true;
+    const step = () => {
+      if (!this.running) return;
+      this.tick();
+      if (this.alpha > 0.02) this._id = requestAnimationFrame(step);
+      else { this.running = false; this._id = 0; }
+    };
+    this._id = requestAnimationFrame(step);
+  };
+  MiniSim.prototype.tick = function(){
+    const nodes = this.nodes, links = this.links;
+    this.alpha *= (1 - this.alphaDecay);
+    const a = this.alpha;
+    for (const l of links) {
+      const s = l.source, t = l.target;
+      let dx = t.x-s.x, dy = t.y-s.y, d = Math.hypot(dx,dy) || 1;
+      const rest = l.strength >= 3 ? 90 : l.strength >= 2 ? 118 : 150;
+      const f = (d-rest) * this.kLink * a;
+      dx /= d; dy /= d;
+      if (s.fx==null) { s.vx += dx*f; s.vy += dy*f; }
+      if (t.fx==null) { t.vx -= dx*f; t.vy -= dy*f; }
+    }
+    for (let i=0;i<nodes.length;i++){
+      const n = nodes[i];
+      if (n.fx==null) {
+        n.vx += ((n.ax||0) - n.x) * this.cluster * a;
+        n.vy += ((n.ay||0) - n.y) * this.cluster * a;
+      }
+      for (let j=i+1;j<nodes.length;j++){
+        const m = nodes[j];
+        let dx = m.x-n.x, dy = m.y-n.y, d2 = dx*dx+dy*dy || 0.01, d = Math.sqrt(d2);
+        const min = (n.r||10)+(m.r||10)+this.collide;
+        let f = this.charge * a / d2;
+        if (d < min) f -= (min-d) * 0.12 * a;
+        dx /= d; dy /= d;
+        if (n.fx==null) { n.vx += dx*f; n.vy += dy*f; }
+        if (m.fx==null) { m.vx -= dx*f; m.vy -= dy*f; }
+      }
+    }
+    for (const n of nodes) {
+      if (n.fx!=null) { n.x = n.fx; n.y = n.fy; n.vx = 0; n.vy = 0; continue; }
+      n.vx *= this.velDecay; n.vy *= this.velDecay;
+      n.x += n.vx; n.y += n.vy;
+    }
+    if (this.tickCb) this.tickCb();
+  };
+
+  function boot(can3d) {
+    const useD3 = typeof d3 !== "undefined";
+    const stage = document.getElementById("stage");
+    const panel = document.getElementById("panel");
+    const filters = document.getElementById("filters");
+    const insightList = document.getElementById("insight-list");
+    const search = document.getElementById("search");
+    const results = document.getElementById("search-results");
+    const btnHubs = document.getElementById("btn-hubs");
+    const btnReset = document.getElementById("btn-reset");
+    const btn3d = document.getElementById("btn-3d");
+    const btn2d = document.getElementById("btn-2d");
+    const btnSpin = document.getElementById("btn-spin");
+    const rotateWrap = document.getElementById("rotate-wrap");
+    const rotateSlider = document.getElementById("rotate-slider");
+    const view3d = document.getElementById("view3d");
+
+    insightList.innerHTML = INSIGHTS.map((x,i) =>
+      `<details ${i===0?"open":""}><summary>${x.t}</summary><p>${x.b}</p></details>`
+    ).join("");
+
+    REGIONS.forEach(r => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "pill"; b.dataset.region = r.id;
+      b.innerHTML = `<span class="swatch" style="background:${r.color};color:${r.color}"></span>${r.name}`;
+      b.addEventListener("click", () => {
+        b.classList.toggle("off");
+        hidden.delete(r.id);
+        if (b.classList.contains("off")) hidden.add(r.id);
+        renderFocus();
+      });
+      filters.appendChild(b);
+    });
+
+    const nodes = NODES.map(n => {
+      const home = n.home || (n.region === "forming" ? "forming" : n.region);
+      const [ax, ay] = HOME_ANCHOR[n.id] || ANCHOR[home] || ANCHOR[n.region] || [0,0];
+      const jitter = () => (Math.random()-0.5)*70;
+      return Object.assign({}, n, {
+        x: ax + jitter(), y: ay + jitter(), vx: 0, vy: 0, fx: null, fy: null,
+        ax, ay, r: 8, forming: n.region === "forming" || !!n.plan
+      });
+    });
+    const byId = Object.fromEntries(nodes.map(n => [n.id, n]));
+    const links = LINKS.map(([s,t,why,strength]) => ({
+      source: byId[s], target: byId[t], why, strength: strength||2,
+      color: colourMix(regionById[byId[s].region].color, regionById[byId[t].region].color)
+    }));
+    const degree = {};
+    links.forEach(l => { degree[l.source.id]=(degree[l.source.id]||0)+l.strength; degree[l.target.id]=(degree[l.target.id]||0)+l.strength; });
+    nodes.forEach(n => {
+      n.degree = degree[n.id] || 1;
+      n.r = n.forming ? 8 : 6.5 + Math.min(10, n.degree * 0.45);
+    });
+    const hubIds = nodes.slice().sort((a,b)=>b.degree-a.degree).slice(0,8).map(n=>n.id);
+    const hubSet = new Set(hubIds);
+
+    let hidden = new Set();
+    let selected = null;
+    let hovered = null;
+    let hubMode = false;
+    let query = "";
+    let transform = { x: 0, y: 0, k: 1 };
+    let width = 0, height = 0;
+    let panning = false, panStart = null;
+    let rot = 0, rotating = false, rotStart = null, rotVel = 0;
+    let spinIdleTimer = 0;
+    let autoSpin = !(reducedMotion);
+    let mode = "2d";
+    let graph = null;
+
+    const svgNS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", "Force-directed map of skills as neurons and synapses");
+    const defs = document.createElementNS(svgNS, "defs");
+    defs.innerHTML = `
+      <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur stdDeviation="2.4" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      <filter id="soft" x="-80%" y="-80%" width="260%" height="260%">
+        <feGaussianBlur stdDeviation="6"/>
+      </filter>
+    `;
+    svg.appendChild(defs);
+    const root = document.createElementNS(svgNS, "g");
+    root.setAttribute("class", "root");
+    const gBrain = document.createElementNS(svgNS, "g");
+    const gHulls = document.createElementNS(svgNS, "g");
+    const gLinksGlow = document.createElementNS(svgNS, "g");
+    const gLinks = document.createElementNS(svgNS, "g");
+    const gPulses = document.createElementNS(svgNS, "g");
+    const gNodes = document.createElementNS(svgNS, "g");
+    const gLabels = document.createElementNS(svgNS, "g");
+    const gLinkLabels = document.createElementNS(svgNS, "g");
+    root.append(gBrain, gHulls, gLinksGlow, gLinks, gPulses, gNodes, gLinkLabels, gLabels);
+    svg.appendChild(root);
+    stage.appendChild(svg);
+
+    // stylised brain (dorsal view), in the same world space
+    gBrain.innerHTML = `
+      <path class="brain-outline" d="M0,-360 C-250,-345 -420,-200 -430,-10 C-438,180 -330,360 -110,430 C-30,458 30,458 110,430 C330,360 438,180 430,-10 C420,-200 250,-345 0,-360 Z"/>
+      <path class="brain-fold" d="M0,-350 C-12,-120 -8,80 0,400"/>
+      <path class="brain-fold" d="M-280,-80 C-200,10 -90,30 0,0"/>
+      <path class="brain-fold" d="M280,-80 C200,10 90,30 0,0"/>
+    `;
+
+    const hullEls = {};
+    REGIONS.filter(r => r.id !== "forming").forEach(r => {
+      const p = document.createElementNS(svgNS, "path");
+      p.setAttribute("class", "hull");
+      p.setAttribute("fill", r.color);
+      p.setAttribute("stroke", r.color);
+      gHulls.appendChild(p);
+      hullEls[r.id] = p;
+    });
+
+    const linkGlowEls = links.map(l => {
+      const p = document.createElementNS(svgNS, "path");
+      p.setAttribute("class", "synapse-glow");
+      p.setAttribute("stroke", l.color);
+      p.setAttribute("stroke-width", 6 + l.strength);
+      gLinksGlow.appendChild(p);
+      return p;
+    });
+    const linkEls = links.map((l,i) => {
+      const p = document.createElementNS(svgNS, "path");
+      p.setAttribute("class", "synapse");
+      p.setAttribute("stroke", l.color);
+      p.setAttribute("stroke-width", l.strength >= 3 ? 1.8 : l.strength >= 2 ? 1.3 : 1);
+      p.dataset.i = i;
+      gLinks.appendChild(p);
+      return p;
+    });
+    const pulseEls = links.map((l,i) => {
+      const c = document.createElementNS(svgNS, "circle");
+      c.setAttribute("class", "pulse");
+      c.setAttribute("r", l.strength >= 3 ? 2.6 : 2);
+      c.setAttribute("fill", l.color);
+      c.setAttribute("filter", "url(#glow)");
+      c.dataset.offset = String((i * 0.137) % 1);
+      c.dataset.speed = String(0.00012 + (l.strength * 0.00004));
+      gPulses.appendChild(c);
+      return c;
+    });
+    const linkLabelEls = links.map(l => {
+      const t = document.createElementNS(svgNS, "text");
+      t.setAttribute("class", "link-label");
+      t.textContent = l.why;
+      gLinkLabels.appendChild(t);
+      return t;
+    });
+
+    const nodeG = nodes.map(n => {
+      const g = document.createElementNS(svgNS, "g");
+      g.style.cursor = "pointer";
+      const color = regionById[n.region].color;
+      const halo = document.createElementNS(svgNS, "circle");
+      halo.setAttribute("class", "neuron-halo");
+      halo.setAttribute("r", n.r + 8);
+      halo.setAttribute("fill", color);
+      halo.setAttribute("filter", "url(#soft)");
+      const core = document.createElementNS(svgNS, "circle");
+      core.setAttribute("class", "neuron-core");
+      core.setAttribute("r", n.r);
+      core.setAttribute("fill", color);
+      core.setAttribute("filter", "url(#glow)");
+      if (n.forming) {
+        core.setAttribute("fill-opacity", "0.35");
+        core.setAttribute("stroke", color);
+        core.setAttribute("stroke-width", "1.4");
+      } else {
+        core.setAttribute("fill-opacity", "0.95");
+        core.setAttribute("stroke", "rgba(255,255,255,.35)");
+        core.setAttribute("stroke-width", "1");
+      }
+      const spec = document.createElementNS(svgNS, "circle");
+      spec.setAttribute("class", "neuron-spec");
+      spec.setAttribute("r", Math.max(2, n.r * 0.28));
+      spec.setAttribute("fill", "rgba(255,255,255,.55)");
+      spec.setAttribute("cx", -n.r * 0.28);
+      spec.setAttribute("cy", -n.r * 0.28);
+      g.append(halo, core);
+      if (n.forming) {
+        const ring = document.createElementNS(svgNS, "circle");
+        ring.setAttribute("class", "forming-ring");
+        ring.setAttribute("r", n.r + 4.5);
+        ring.setAttribute("stroke", color);
+        ring.setAttribute("stroke-width", "1.1");
+        g.appendChild(ring);
+      }
+      g.appendChild(spec);
+      g.addEventListener("pointerenter", () => { hovered = n; renderFocus(); });
+      g.addEventListener("pointerleave", () => { if (hovered === n) hovered = null; renderFocus(); });
+      g.addEventListener("click", ev => { ev.stopPropagation(); openPanel(n); });
+      gNodes.appendChild(g);
+      return g;
+    });
+
+    const labelEls = nodes.map(n => {
+      const t = document.createElementNS(svgNS, "text");
+      t.setAttribute("class", "neuron-label" + (n.r < 9 ? " small" : ""));
+      t.setAttribute("dy", String(n.r + 12));
+      t.textContent = n.label || n.name;
+      gLabels.appendChild(t);
+      return t;
+    });
+
+    function applyTransform() {
+      const deg = rot * 180 / Math.PI;
+      root.setAttribute("transform", `translate(${transform.x},${transform.y}) scale(${transform.k}) rotate(${deg})`);
+      nodes.forEach((n,i) => {
+        labelEls[i].setAttribute("transform", `rotate(${-deg} ${n.x} ${n.y})`);
+      });
+      links.forEach((l,i) => {
+        const mid = pointOnPath(l.source, l.target, 0.5);
+        linkLabelEls[i].setAttribute("transform", `rotate(${-deg} ${mid.x} ${mid.y})`);
+      });
+    }
+    function size() {
+      width = stage.clientWidth; height = stage.clientHeight;
+      svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      if (!transform._init) {
+        transform.x = width/2 + 40; transform.y = height/2 + 18; transform.k = Math.min(width, height) / 1080;
+        transform._init = true; applyTransform();
+      }
+    }
+    size();
+    window.addEventListener("resize", size);
+
+    function visibleNode(n) {
+      if (hidden.has(n.region)) return false;
+      if (hubMode && !hubSet.has(n.id) && !n.forming) {
+        // keep a forming node if it links to a hub
+      }
+      if (hubMode) {
+        const isHub = hubSet.has(n.id);
+        const linkedToHub = links.some(l =>
+          (l.source === n && hubSet.has(l.target.id)) || (l.target === n && hubSet.has(l.source.id))
+        );
+        if (!isHub && !linkedToHub) return false;
+      }
+      return true;
+    }
+    function visibleLink(l) { return visibleNode(l.source) && visibleNode(l.target); }
+
+    function focusSet() {
+      const q = query.trim().toLowerCase();
+      if (selected) {
+        const s = new Set([selected.id]);
+        links.forEach(l => {
+          if (l.source === selected) s.add(l.target.id);
+          if (l.target === selected) s.add(l.source.id);
+        });
+        return s;
+      }
+      if (hovered) {
+        const s = new Set([hovered.id]);
+        links.forEach(l => {
+          if (l.source === hovered) s.add(l.target.id);
+          if (l.target === hovered) s.add(l.source.id);
+        });
+        return s;
+      }
+      if (q) {
+        const s = new Set();
+        nodes.forEach(n => { if (matches(n,q)) s.add(n.id); });
+        return s;
+      }
+      return null;
+    }
+    function matches(n, q) {
+      return (n.name + " " + n.evidence + " " + n.years + " " + (regionById[n.region].name)).toLowerCase().includes(q);
+    }
+
+    function renderFocus() {
+      const focus = focusSet();
+      const active = selected || hovered;
+      nodes.forEach((n,i) => {
+        const vis = visibleNode(n);
+        const on = !focus || focus.has(n.id);
+        const g = nodeG[i];
+        g.style.display = vis ? "block" : "none";
+        g.style.opacity = !vis ? 0 : on ? 1 : 0.12;
+        labelEls[i].style.display = vis ? "block" : "none";
+        labelEls[i].style.opacity = !vis ? 0 : on ? 1 : 0.12;
+      });
+      links.forEach((l,i) => {
+        const vis = visibleLink(l);
+        const on = !focus || (focus.has(l.source.id) && focus.has(l.target.id) && ( !active || l.source===active || l.target===active || !hovered && !selected));
+        const mid = !active && focus && focus.has(l.source.id) && focus.has(l.target.id);
+        const show = vis && ( !focus || (focus.has(l.source.id) && focus.has(l.target.id) && (active ? (l.source===active || l.target===active) : true)));
+        const op = show ? (on || mid ? 1 : 0.1) : 0;
+        linkEls[i].style.display = vis ? "block" : "none";
+        linkGlowEls[i].style.display = vis ? "block" : "none";
+        pulseEls[i].style.display = vis && !reducedMotion ? "block" : "none";
+        linkEls[i].style.opacity = vis ? (show ? (active && (l.source===active||l.target===active) ? 1 : focus && !active ? 0.9 : focus ? 0.1 : 0.7) : 0.08) : 0;
+        linkGlowEls[i].style.opacity = vis ? (show && (!focus || (active && (l.source===active||l.target===active)) || (!active && focus)) ? 0.35 : 0.06) : 0;
+        pulseEls[i].style.opacity = linkEls[i].style.opacity;
+        const labOn = !!(active && vis && (l.source===active || l.target===active));
+        linkLabelEls[i].classList.toggle("on", labOn);
+      });
+      Object.entries(hullEls).forEach(([id, el]) => { el.style.opacity = hidden.has(id) ? 0 : 1; });
+      update3dFocus();
+    }
+
+
+    function placeLabels() {
+      const focus = focusSet();
+      const zoomed = transform.k >= 1.25;
+      const items = nodes.map((n,i) => {
+        const text = n.label || n.name;
+        const above = n.y < -30;
+        const dy = above ? -(n.r + 6) : (n.r + 12);
+        labelEls[i].setAttribute("dy", String(dy));
+        return { n, i, text, w: text.length * 6.05, x: n.x, y: n.y + dy };
+      }).sort((a,b) => b.n.degree - a.n.degree);
+      const taken = [];
+      for (const it of items) {
+        const vis = visibleNode(it.n);
+        const forced = zoomed || it.n.forming || !!(focus && focus.has(it.n.id));
+        const box = [it.x - it.w/2 - 2, it.y - 8, it.x + it.w/2 + 2, it.y + 8];
+        let hit = false;
+        if (vis && !forced) {
+          for (const b of taken) {
+            if (box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1]) { hit = true; break; }
+          }
+        }
+        const show = vis && !hit;
+        labelEls[it.i].style.visibility = show ? "visible" : "hidden";
+        if (show) taken.push(box);
+      }
+    }
+
+    function tick() {
+      links.forEach((l,i) => {
+        const d = linkPath(l.source, l.target);
+        linkEls[i].setAttribute("d", d);
+        linkGlowEls[i].setAttribute("d", d);
+        const mid = pointOnPath(l.source, l.target, 0.5);
+        linkLabelEls[i].setAttribute("x", mid.x);
+        linkLabelEls[i].setAttribute("y", mid.y - 6);
+      });
+      nodes.forEach((n,i) => {
+        nodeG[i].setAttribute("transform", `translate(${n.x},${n.y})`);
+        labelEls[i].setAttribute("x", n.x);
+        labelEls[i].setAttribute("y", n.y);
+      });
+      placeLabels();
+      const byRegion = {};
+      nodes.forEach(n => {
+        const home = n.region === "forming" ? null : n.region;
+        if (!home || hidden.has(home) || !visibleNode(n)) return;
+        (byRegion[home] = byRegion[home] || []).push([n.x, n.y]);
+      });
+      Object.entries(hullEls).forEach(([id, el]) => {
+        const pts = byRegion[id];
+        if (!pts || pts.length < 2) { el.setAttribute("d", ""); return; }
+        if (pts.length === 2) {
+          const [a,b] = pts;
+          el.setAttribute("d", `M${a[0]},${a[1]} L${b[0]},${b[1]}`);
+          return;
+        }
+        el.setAttribute("d", hullPad(convexHull(pts), 36));
+      });
+    }
+
+    let sim;
+    if (useD3) {
+      sim = d3.forceSimulation(nodes)
+        .force("link", d3.forceLink(links).distance(l => l.strength>=3?90:l.strength>=2?118:150).strength(0.42))
+        .force("charge", d3.forceManyBody().strength(-340))
+        .force("collide", d3.forceCollide().radius(n => n.r + 22).iterations(3))
+        .force("x", d3.forceX(n => n.ax).strength(n => n.region==="personal" ? 0.32 : n.forming ? 0.2 : 0.12))
+        .force("y", d3.forceY(n => n.ay).strength(n => n.region==="personal" ? 0.32 : n.forming ? 0.2 : 0.12))
+        .force("center", d3.forceCenter(0, 0).strength(0.05))
+        .on("tick", tick);
+    } else {
+      sim = new MiniSim(nodes, links, {});
+      sim.on("tick", tick);
+      sim.play();
+    }
+
+    // drag nodes
+    nodeG.forEach((g, i) => {
+      const n = nodes[i];
+      g.addEventListener("pointerdown", ev => {
+        if (ev.button !== 0) return;
+        ev.stopPropagation(); ev.preventDefault();
+        g.setPointerCapture(ev.pointerId);
+        n.fx = n.x; n.fy = n.y;
+        if (sim.alphaTarget) sim.alphaTarget(0.28);
+        if (sim.restart) sim.restart();
+        if (sim.play) sim.play();
+        const move = ev2 => {
+          const pt = clientToWorld(ev2.clientX, ev2.clientY);
+          n.fx = pt.x; n.fy = pt.y;
+        };
+        const up = ev2 => {
+          g.releasePointerCapture(ev2.pointerId);
+          g.removeEventListener("pointermove", move);
+          g.removeEventListener("pointerup", up);
+          n.fx = null; n.fy = null;
+          if (sim.alphaTarget) sim.alphaTarget(0);
+        };
+        g.addEventListener("pointermove", move);
+        g.addEventListener("pointerup", up);
+      });
+    });
+
+    function clientToWorld(cx, cy) {
+      const rect = svg.getBoundingClientRect();
+      const sx = (cx - rect.left - transform.x) / transform.k;
+      const sy = (cy - rect.top - transform.y) / transform.k;
+      const c = Math.cos(-rot), s = Math.sin(-rot);
+      return { x: sx * c - sy * s, y: sx * s + sy * c };
+    }
+
+    svg.addEventListener("wheel", ev => {
+      ev.preventDefault();
+      const rect = svg.getBoundingClientRect();
+      const mx = ev.clientX - rect.left, my = ev.clientY - rect.top;
+      const k0 = transform.k;
+      const k1 = Math.max(0.35, Math.min(2.8, k0 * Math.exp(-ev.deltaY * 0.0012)));
+      transform.x = mx - (mx - transform.x) * (k1/k0);
+      transform.y = my - (my - transform.y) * (k1/k0);
+      transform.k = k1;
+      applyTransform();
+    }, { passive: false });
+
+    svg.addEventListener("contextmenu", ev => ev.preventDefault());
+    stage.addEventListener("contextmenu", ev => ev.preventDefault());
+    svg.addEventListener("pointerdown", ev => {
+      const wantRotate = ev.button === 2 || (ev.button === 0 && ev.shiftKey);
+      if (wantRotate) {
+        ev.preventDefault();
+        rotating = true; panning = false; svg.classList.add("dragging");
+        rotStart = { x: ev.clientX, rot };
+        svg.setPointerCapture(ev.pointerId);
+        return;
+      }
+      if (ev.button !== 0) return;
+      panning = true; svg.classList.add("dragging");
+      panStart = { x: ev.clientX, y: ev.clientY, tx: transform.x, ty: transform.y };
+      svg.setPointerCapture(ev.pointerId);
+    });
+    svg.addEventListener("pointermove", ev => {
+      if (rotating && rotStart) {
+        const next = rotStart.rot + (ev.clientX - rotStart.x) * 0.0055;
+        rotVel = next - rot;
+        rot = next;
+        if (rotateSlider) rotateSlider.value = String(((rot * 180 / Math.PI) % 360 + 360) % 360);
+        applyTransform();
+        return;
+      }
+      if (!panning || !panStart) return;
+      transform.x = panStart.tx + (ev.clientX - panStart.x);
+      transform.y = panStart.ty + (ev.clientY - panStart.y);
+      applyTransform();
+    });
+    svg.addEventListener("pointerup", ev => {
+      if (rotating || panning) {
+        rotating = false; panning = false; rotStart = null; panStart = null;
+        svg.classList.remove("dragging");
+        try { svg.releasePointerCapture(ev.pointerId); } catch(e){}
+      }
+    });
+    svg.addEventListener("click", ev => {
+      if (ev.target === svg || ev.target.classList.contains("brain-outline") || ev.target.classList.contains("hull") || ev.target.classList.contains("synapse") || ev.target === root || ev.target.parentNode === gBrain) {
+        closePanel();
+      }
+    });
+
+    function openPanel(n) {
+      selected = n; renderFocus();
+      const color = regionById[n.region].color;
+      const regionName = regionById[n.region].name;
+      const conns = links.filter(l => l.source===n || l.target===n).map(l => {
+        const other = l.source===n ? l.target : l.source;
+        return { other, why: l.why };
+      }).sort((a,b)=>a.other.name.localeCompare(b.other.name));
+      let planHtml = "";
+      if (n.plan) {
+        planHtml = `<div class="plan-box">
+          <div class="status">${n.plan.status}</div>
+          <p><strong>${n.plan.weeks}</strong> of the 21-week plan. ${n.plan.project}</p>
+          <a href="${PLAN}" target="_blank" rel="noopener">Open the 21-week learning plan</a>
+        </div>`;
+      }
+      panel.innerHTML = `
+        <button class="close" type="button" aria-label="Close">×</button>
+        <div class="region-tag"><span class="swatch" style="background:${color};color:${color}"></span>${regionName}</div>
+        <h2>${n.name}</h2>
+        <div class="years">${n.years}</div>
+        ${planHtml}
+        <p class="evidence">${n.evidence}</p>
+        <h3>Synapses · ${conns.length}</h3>
+        ${conns.map(c => `<button class="conn" type="button" data-id="${c.other.id}"><b>${c.other.name}</b><span>${c.why}</span></button>`).join("")}
+      `;
+      panel.classList.add("open");
+      panel.querySelector(".close").onclick = closePanel;
+      panel.querySelectorAll(".conn").forEach(btn => {
+        btn.onclick = () => openPanel(byId[btn.dataset.id]);
+      });
+    }
+    function closePanel() {
+      selected = null;
+      panel.classList.remove("open");
+      renderFocus();
+    }
+    document.addEventListener("keydown", ev => {
+      if (ev.key === "Escape") { closePanel(); results.style.display = "none"; }
+      if (mode !== "2d") return;
+      const tag = (ev.target && ev.target.tagName) || "";
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
+      if (ev.key === "q" || ev.key === "Q") { rot -= 0.1; syncSlider(); applyTransform(); }
+      if (ev.key === "e" || ev.key === "E") { rot += 0.1; syncSlider(); applyTransform(); }
+    });
+    function syncSlider() {
+      if (rotateSlider) rotateSlider.value = String(((rot * 180 / Math.PI) % 360 + 360) % 360);
+    }
+    if (rotateSlider) {
+      rotateSlider.addEventListener("input", () => {
+        rot = (parseFloat(rotateSlider.value) || 0) * Math.PI / 180;
+        applyTransform();
+      });
+    }
+
+    function renderSearch() {
+      const q = query.trim().toLowerCase();
+      if (!q) { results.style.display = "none"; results.innerHTML = ""; renderFocus(); return; }
+      const hits = nodes.filter(n => !hidden.has(n.region) && matches(n,q)).slice(0, 8);
+      results.innerHTML = hits.length ? hits.map((n,i) =>
+        `<button type="button" role="option" class="${i===0?"active":""}" data-id="${n.id}">${n.name}<em>${regionById[n.region].name}</em></button>`
+      ).join("") : `<button type="button" disabled>No matches</button>`;
+      results.style.display = "block";
+      results.querySelectorAll("button[data-id]").forEach(b => b.onclick = () => { openPanel(byId[b.dataset.id]); results.style.display="none"; });
+      renderFocus();
+    }
+    search.addEventListener("input", () => { query = search.value; renderSearch(); });
+    search.addEventListener("keydown", ev => {
+      if (ev.key === "Enter") {
+        const first = results.querySelector("button[data-id]");
+        if (first) { openPanel(byId[first.dataset.id]); results.style.display="none"; }
+      }
+    });
+    document.addEventListener("click", ev => {
+      if (!ev.target.closest(".search-wrap")) results.style.display = "none";
+    });
+
+    btnHubs.addEventListener("click", () => {
+      hubMode = !hubMode;
+      btnHubs.classList.toggle("on", hubMode);
+      btnHubs.setAttribute("aria-pressed", String(hubMode));
+      renderFocus();
+    });
+    btnReset.addEventListener("click", () => {
+      hubMode = false; btnHubs.classList.remove("on"); btnHubs.setAttribute("aria-pressed","false");
+      hidden.clear();
+      filters.querySelectorAll(".pill").forEach(p => p.classList.remove("off"));
+      query = ""; search.value = ""; results.style.display = "none";
+      selected = null; hovered = null; panel.classList.remove("open");
+      nodes.forEach(n => { n.fx = null; n.fy = null; });
+      rot = 0; rotVel = 0; syncSlider();
+      transform._init = false; size();
+      if (sim.alphaTarget) sim.alphaTarget(0.3);
+      if (sim.restart) sim.restart();
+      if (sim.play) { sim.alpha = 1; sim.play(); }
+      reset3dCamera();
+      renderFocus();
+    });
+
+    // pulses
+    if (!reducedMotion) {
+      const t0 = performance.now();
+      const pulse = now => {
+        const t = now - t0;
+        links.forEach((l,i) => {
+          const off = parseFloat(pulseEls[i].dataset.offset);
+          const spd = parseFloat(pulseEls[i].dataset.speed);
+          const u = (t * spd + off) % 1;
+          const p = pointOnPath(l.source, l.target, u);
+          pulseEls[i].setAttribute("cx", p.x);
+          pulseEls[i].setAttribute("cy", p.y);
+        });
+        requestAnimationFrame(pulse);
+      };
+      requestAnimationFrame(pulse);
+    }
+
+    function webglOk() {
+      try {
+        const c = document.createElement("canvas");
+        return !!(c.getContext("webgl2") || c.getContext("webgl") || c.getContext("experimental-webgl"));
+      } catch (e) { return false; }
+    }
+
+    function makeLabelSprite(THREE, text) {
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+      const font = "600 28px Outfit, Segoe UI, sans-serif";
+      ctx.font = font;
+      const w = Math.max(32, Math.ceil(ctx.measureText(text).width) + 24);
+      canvas.width = w; canvas.height = 48;
+      ctx.font = font;
+      ctx.lineWidth = 8;
+      ctx.strokeStyle = "rgba(7,8,14,0.88)";
+      ctx.fillStyle = "#e8edff";
+      ctx.textBaseline = "middle";
+      ctx.strokeText(text, 12, 24);
+      ctx.fillText(text, 12, 24);
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace || undefined;
+      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false });
+      const spr = new THREE.Sprite(mat);
+      spr.scale.set(w / 10, 4.8, 1);
+      spr.position.y = 9;
+      spr.userData.isLabel = true;
+      return spr;
+    }
+
+    function makeNeuron(THREE, n) {
+      const color = new THREE.Color(regionById[n.region].color);
+      const g = new THREE.Group();
+      const radius = Math.max(2.4, (n.r || 8) * 0.42);
+      const core = new THREE.Mesh(
+        new THREE.SphereGeometry(radius, 24, 20),
+        new THREE.MeshPhongMaterial({
+          color: color,
+          emissive: color,
+          emissiveIntensity: n.forming ? 0.22 : 0.62,
+          transparent: !!n.forming,
+          opacity: n.forming ? 0.5 : 1,
+          shininess: 80
+        })
+      );
+      core.userData.baseOpacity = n.forming ? 0.5 : 1;
+      const glow = new THREE.Mesh(
+        new THREE.SphereGeometry(radius * 1.7, 16, 14),
+        new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: n.forming ? 0.1 : 0.2, depthWrite: false })
+      );
+      glow.userData.baseOpacity = n.forming ? 0.1 : 0.2;
+      g.add(glow, core);
+      if (n.forming) {
+        const ring = new THREE.Mesh(
+          new THREE.TorusGeometry(radius * 1.25, 0.18, 8, 24),
+          new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.7 })
+        );
+        ring.rotation.x = Math.PI / 2;
+        ring.userData.baseOpacity = 0.7;
+        g.add(ring);
+      }
+      const label = makeLabelSprite(THREE, n.label || n.name);
+      label.visible = !!(n.forming || hubSet.has(n.id));
+      n.__label = label;
+      n.__core = core;
+      g.add(label);
+      return g;
+    }
+
+    function update3dFocus() {
+      if (!graph) return;
+      const focus = focusSet();
+      const active = selected || hovered;
+      graph.graphData().nodes.forEach(n => {
+        const vis = visibleNode(byId[n.id]);
+        const on = vis && (!focus || focus.has(n.id));
+        const obj = n.__threeObj;
+        if (obj) {
+          obj.traverse(ch => {
+            if (ch.material && ch.material.opacity != null) {
+              const base = ch.userData.baseOpacity != null ? ch.userData.baseOpacity : 1;
+              ch.material.transparent = true;
+              ch.material.opacity = on ? base : (ch.userData.isLabel ? 0 : 0.1);
+            }
+          });
+        }
+        if (n.__label) {
+          n.__label.visible = !!(on && (focus || n.forming || hubSet.has(n.id)));
+          if (focus && focus.has(n.id)) n.__label.visible = on;
+        }
+      });
+    }
+
+    function reset3dCamera() {
+      if (!graph) return;
+      graph.cameraPosition({ x: 0, y: 70, z: 360 }, { x: 0, y: 0, z: 0 }, 1200);
+    }
+
+    function focus3dNode(node) {
+      if (!graph || !node) return;
+      const x = node.x || 0, y = node.y || 0, z = node.z || 0;
+      const cam = graph.camera && graph.camera();
+      let dx = 0, dy = 40, dz = 110;
+      if (cam && cam.position) {
+        dx = cam.position.x - x;
+        dy = cam.position.y - y;
+        dz = cam.position.z - z;
+        const len = Math.hypot(dx, dy, dz) || 1;
+        const dist = 110;
+        dx = dx / len * dist;
+        dy = dy / len * dist;
+        dz = dz / len * dist;
+      }
+      graph.cameraPosition({ x: x + dx, y: y + dy, z: z + dz }, { x, y, z }, 1100);
+    }
+
+    function pauseAutoRotate() {
+      clearTimeout(spinIdleTimer);
+      if (graph && graph.controls) {
+        const c = graph.controls();
+        if (c) c.autoRotate = false;
+      }
+    }
+    function scheduleAutoRotate() {
+      clearTimeout(spinIdleTimer);
+      if (!autoSpin || mode !== "3d" || reducedMotion) return;
+      spinIdleTimer = window.setTimeout(() => {
+        if (!autoSpin || mode !== "3d" || !graph) return;
+        const c = graph.controls && graph.controls();
+        if (c) c.autoRotate = true;
+      }, 4000);
+    }
+
+    function setAutoSpin(on) {
+      autoSpin = !!on && !reducedMotion;
+      if (btnSpin) {
+        btnSpin.classList.toggle("on", autoSpin);
+        btnSpin.setAttribute("aria-pressed", String(autoSpin));
+      }
+      if (!autoSpin) {
+        clearTimeout(spinIdleTimer);
+        if (graph && graph.controls) {
+          const c = graph.controls();
+          if (c) c.autoRotate = false;
+        }
+        return;
+      }
+      if (mode === "3d") scheduleAutoRotate();
+    }
+
+    function setMode(next) {
+      if (next === "3d" && !graph) next = "2d";
+      mode = next;
+      document.body.classList.toggle("mode-3d", mode === "3d");
+      document.body.classList.toggle("mode-2d", mode === "2d");
+      if (btn3d) { btn3d.classList.toggle("on", mode === "3d"); btn3d.setAttribute("aria-pressed", String(mode === "3d")); }
+      if (btn2d) { btn2d.classList.toggle("on", mode === "2d"); btn2d.setAttribute("aria-pressed", String(mode === "2d")); }
+      if (rotateWrap) rotateWrap.hidden = mode !== "2d";
+      if (graph) {
+        const c = graph.controls && graph.controls();
+        if (c) c.autoRotate = false;
+        if (autoSpin && mode === "3d") scheduleAutoRotate();
+        if (mode === "3d") {
+          if (graph.resumeAnimation) graph.resumeAnimation();
+          const w = view3d.clientWidth, h = view3d.clientHeight;
+          if (graph.renderer) graph.renderer().setSize(w, h);
+          if (graph.width) graph.width(w).height(h);
+        } else if (graph.pauseAnimation) {
+          graph.pauseAnimation();
+        }
+      }
+      if (mode === "2d") size();
+      renderFocus();
+      writeQc();
+    }
+
+    function init3d() {
+      if (!can3d || typeof ForceGraph3D !== "function" || !webglOk()) return false;
+      const THREE = window.THREE;
+      const AZ = { ld: 0, teach: 55, media: -40, tech: 45, ai: -50, biz: -25, personal: 35, forming: 20 };
+      const HOMEZ = { "teaching-practice": 70, "learning-analytics": -55, "python-ml": 40, "service-design": 55 };
+      const nodes3 = nodes.map(n => Object.assign({}, n, {
+        x: n.ax / 3,
+        y: -n.ay / 3,
+        z: HOMEZ[n.id] != null ? HOMEZ[n.id] : (AZ[n.region] || 0),
+        vx: 0, vy: 0, vz: 0
+      }));
+      const byId3 = Object.fromEntries(nodes3.map(n => [n.id, n]));
+      const links3 = LINKS.map(([s, t, why, strength]) => ({
+        source: s, target: t, why, strength: strength || 2,
+        color: colourMix(regionById[byId[s].region].color, regionById[byId[t].region].color)
+      }));
+      nodes3.forEach(n => {
+        n.ax3 = n.x; n.ay3 = n.y; n.az3 = n.z;
+      });
+
+      try {
+        graph = ForceGraph3D({ controlType: "orbit", rendererConfig: { antialias: true, alpha: false } })(view3d)
+          .backgroundColor("#07080e")
+          .showNavInfo(false)
+          .enableNodeDrag(true)
+          .enableNavigationControls(true)
+          .enablePointerInteraction(true)
+          .warmupTicks(90)
+          .cooldownTime(3500)
+          .graphData({ nodes: nodes3, links: links3 })
+          .nodeId("id")
+          .nodeLabel(n => n.name)
+          .nodeVal(n => Math.max(2, n.r || 6))
+          .nodeColor(n => regionById[n.region].color)
+          .nodeOpacity(1)
+          .nodeVisibility(n => visibleNode(byId[n.id]))
+          .linkColor(l => l.color || "#7aa2c8")
+          .linkWidth(l => (l.strength >= 3 ? 1.5 : l.strength >= 2 ? 1.1 : 0.7))
+          .linkOpacity(0.55)
+          .linkVisibility(l => {
+            const s = typeof l.source === "object" ? l.source.id : l.source;
+            const t = typeof l.target === "object" ? l.target.id : l.target;
+            return visibleNode(byId[s]) && visibleNode(byId[t]);
+          })
+          .linkDirectionalParticles(l => {
+            if (reducedMotion) return 0;
+            const s = typeof l.source === "object" ? l.source.id : l.source;
+            const t = typeof l.target === "object" ? l.target.id : l.target;
+            if (!visibleNode(byId[s]) || !visibleNode(byId[t])) return 0;
+            const focus = focusSet();
+            if (focus && !(focus.has(s) && focus.has(t))) return 0;
+            return l.strength >= 3 ? 2 : 1;
+          })
+          .linkDirectionalParticleWidth(1.5)
+          .linkDirectionalParticleSpeed(0.004)
+          .linkDirectionalParticleColor(l => l.color || "#d7c4a3")
+          .onNodeClick(n => { openPanel(byId[n.id] || n); focus3dNode(n); pauseAutoRotate(); scheduleAutoRotate(); })
+          .onNodeHover(n => { hovered = n ? (byId[n.id] || null) : null; renderFocus(); })
+          .onNodeDrag(() => { pauseAutoRotate(); })
+          .onNodeDragEnd(() => { scheduleAutoRotate(); })
+          .onBackgroundClick(() => closePanel())
+          .d3VelocityDecay(0.35);
+
+        graph.d3Force("charge").strength(-220);
+        graph.d3Force("link").distance(l => l.strength >= 3 ? 26 : l.strength >= 2 ? 36 : 48).strength(0.5);
+        graph.d3Force("region", alpha => {
+          graph.graphData().nodes.forEach(n => {
+            n.vx += (n.ax3 - n.x) * 0.14 * alpha;
+            n.vy += (n.ay3 - n.y) * 0.14 * alpha;
+            n.vz += ((n.az3 || 0) - n.z) * 0.14 * alpha;
+          });
+        });
+
+        if (THREE) {
+          graph.nodeThreeObject(n => makeNeuron(THREE, n));
+          graph.nodeThreeObjectExtend(false);
+          graph.graphData({ nodes: nodes3, links: links3 });
+          const scene = graph.scene();
+          const shell = new THREE.Mesh(
+            new THREE.SphereGeometry(175, 36, 28),
+            new THREE.MeshBasicMaterial({ color: 0x6a88aa, wireframe: true, transparent: true, opacity: 0.07 })
+          );
+          shell.scale.set(1.15, 1.28, 0.92);
+          scene.add(shell);
+          scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+          const key = new THREE.PointLight(0xb8c8ff, 0.8, 800);
+          key.position.set(80, 140, 200);
+          scene.add(key);
+        }
+
+        const controls = graph.controls();
+        if (controls) {
+          const ROTATE = (THREE && THREE.MOUSE && THREE.MOUSE.ROTATE != null) ? THREE.MOUSE.ROTATE : 0;
+          const DOLLY = (THREE && THREE.MOUSE && THREE.MOUSE.DOLLY != null) ? THREE.MOUSE.DOLLY : 1;
+          const PAN = (THREE && THREE.MOUSE && THREE.MOUSE.PAN != null) ? THREE.MOUSE.PAN : 2;
+          controls.mouseButtons = { LEFT: PAN, MIDDLE: DOLLY, RIGHT: ROTATE };
+          if (controls.touches && THREE && THREE.TOUCH) {
+            const T = THREE.TOUCH;
+            controls.touches = {
+              ONE: T.PAN != null ? T.PAN : 3,
+              TWO: T.DOLLY_ROTATE != null ? T.DOLLY_ROTATE : 6
+            };
+          }
+          controls.enableDamping = true;
+          controls.dampingFactor = 0.08;
+          controls.enableRotate = true;
+          controls.enablePan = true;
+          controls.enableZoom = true;
+          controls.rotateSpeed = 0.55;
+          controls.zoomSpeed = 0.85;
+          controls.panSpeed = 0.7;
+          controls.minPolarAngle = 0.25;
+          controls.maxPolarAngle = Math.PI - 0.25;
+          controls.minDistance = 80;
+          controls.maxDistance = 900;
+          controls.screenSpacePanning = true;
+          controls.autoRotate = autoSpin;
+          controls.autoRotateSpeed = 0.4;
+          controls.addEventListener("start", pauseAutoRotate);
+          controls.addEventListener("end", scheduleAutoRotate);
+        }
+        view3d.addEventListener("contextmenu", ev => ev.preventDefault());
+        view3d.addEventListener("wheel", () => { pauseAutoRotate(); scheduleAutoRotate(); }, { passive: true });
+        // Keep damping/inertia running every frame
+        graph.onEngineTick(() => {
+          const c = graph.controls && graph.controls();
+          if (c && typeof c.update === "function") c.update();
+        });
+        reset3dCamera();
+        graph.onEngineStop(() => { update3dFocus(); writeQc(); });
+        return true;
+      } catch (err) {
+        errors.push(String(err && err.stack || err));
+        console.error(err);
+        graph = null;
+        return false;
+      }
+    }
+
+    const has3d = init3d();
+    if (!has3d) {
+      if (btn3d) { btn3d.disabled = true; btn3d.title = "3D view could not load; using the rotatable 2D map"; }
+    }
+    if (btn3d) btn3d.addEventListener("click", () => setMode("3d"));
+    if (btn2d) btn2d.addEventListener("click", () => setMode("2d"));
+    if (btnSpin) btnSpin.addEventListener("click", () => setAutoSpin(!autoSpin));
+
+    // 2D auto-spin with inertia after a drag
+    if (!reducedMotion) {
+      const spin = () => {
+        if (mode === "2d" && !rotating) {
+          if (Math.abs(rotVel) > 0.0002) {
+            rot += rotVel;
+            rotVel *= 0.92;
+            syncSlider();
+            applyTransform();
+          } else {
+            rotVel = 0;
+            if (autoSpin) {
+              rot += 0.0009;
+              syncSlider();
+              applyTransform();
+            }
+          }
+        }
+        requestAnimationFrame(spin);
+      };
+      requestAnimationFrame(spin);
+    }
+
+    function writeQc() {
+      window.__brain = {
+        ready: true,
+        d3: useD3,
+        mode,
+        webgl: !!(graph && has3d),
+        can3d: !!has3d,
+        autoSpin,
+        nodes: nodes.length,
+        links: links.length,
+        errors,
+        hubs: nodes.slice().sort((a,b)=>b.degree-a.degree).slice(0,8).map(n => n.name)
+      };
+      let el = document.getElementById("qc-status");
+      if (!el) { el = document.createElement("pre"); el.id = "qc-status"; el.setAttribute("hidden",""); document.body.appendChild(el); }
+      el.textContent = JSON.stringify(window.__brain);
+    }
+
+    const params = new URLSearchParams(location.search);
+    const want3d = params.get("view") !== "2d";
+    setMode(has3d && want3d ? "3d" : "2d");
+    setAutoSpin(autoSpin);
+
+    renderFocus();
+    // run a few extra ticks so a screenshot sees a settled graph quickly
+    if (!useD3) { for (let i=0;i<80;i++) sim.tick(); sim.play(); }
+    const startNode = params.get("node");
+    if (startNode && byId[startNode]) openPanel(byId[startNode]);
+    writeQc();
+    setTimeout(writeQc, 2000);
+    setTimeout(writeQc, 5000);
+  }
+
+  function start(can3d) {
+    try { boot(!!can3d); }
+    catch (err) {
+      errors.push(String(err && err.stack || err));
+      window.__brain = { ready: false, d3: typeof d3!=="undefined", mode: "2d", webgl: false, nodes: NODES.length, links: LINKS.length, errors };
+      console.error(err);
+    }
+  }
+
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = src; s.onload = () => resolve(true); s.onerror = () => reject(new Error("fail "+src));
+      document.head.appendChild(s);
+    });
+  }
+  function load3d() {
+    const threeUrls = [
+      "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js",
+      "https://unpkg.com/three@0.160.0/build/three.min.js"
+    ];
+    const fgUrls = [
+      "https://cdn.jsdelivr.net/npm/3d-force-graph@1.73.4/dist/3d-force-graph.min.js",
+      "https://unpkg.com/3d-force-graph@1.73.4/dist/3d-force-graph.min.js"
+    ];
+    function first(urls) {
+      return urls.reduce((p, url) => p.catch(() => loadScript(url)), Promise.reject(new Error("start")));
+    }
+    return first(threeUrls).then(() => first(fgUrls)).then(() => typeof ForceGraph3D === "function");
+  }
+  loadScript("https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js")
+    .catch(() => loadScript("https://unpkg.com/d3@7.9.2/dist/d3.min.js"))
+    .then(() => load3d().then(ok => start(ok), () => start(false)), () => {
+      load3d().then(ok => start(ok), () => start(false));
+    });
+})();
+</script>
+</body>
+</html>
