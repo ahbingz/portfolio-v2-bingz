@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en-SG">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skills Brain · Tan Bing Jie</title>
+<meta name="description" content="A focused 3D capability map of Tan Bing Jie's learning design, teaching, media, learning technology and AI skills.">
+<meta name="theme-color" content="#F7F4EE">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' fill='none' stroke='%23181C24' stroke-width='3'/%3E%3Crect x='11' y='11' width='10' height='10' fill='%239A7442'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Outfit:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <a class="brand" href="index.html" aria-label="Learning Design Studio, Tan Bing Jie — home">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-text"><strong>Learning Design Studio</strong><small>Tan Bing Jie</small></span>
+  </a>
+  <nav class="pill-nav" aria-label="Primary"><a href="work.html">Work</a><a href="studio.html">Studio</a><a href="skills.html" aria-current="page">Skills</a><a href="credentials.html">Credentials</a><a class="cta" href="#contact">Contact</a></nav>
+  <a class="header-meta" href="index.html">← Back to main</a>
+</header>
+<main id="main">
+<section class="wrap page-hero">
+  <div class="eyebrow">03 / Skills · Capability map</div>
+  <h1>Skills <em>Brain</em></h1>
+  <p class="lede">A trimmed, focused map of what I actually do — 27 skills across six domains, each with one line of evidence. Filter a domain, click a node to see what it connects to, drag to rotate and scroll to zoom.</p>
+</section>
+<section class="wrap" style="margin-top:36px" aria-label="Interactive 3D skills map">
+  <div class="obs-frame" id="brain-frame">
+    <div id="brain-canvas" role="img" aria-label="3D map of 27 skills in six domains. The panel on the right lists the selected skill and its connections."></div>
+    <div class="node-labels" id="node-labels" aria-hidden="true"></div>
+    <div class="obs-filters" id="obs-filters" role="group" aria-label="Filter by domain"></div>
+    <aside class="node-card" aria-live="polite">
+      <div class="mono" id="nc-kicker">Learning design</div>
+      <h3 id="nc-title">Curriculum &amp; assessment design</h3>
+      <div class="yrs" id="nc-years"></div>
+      <p class="ev" id="nc-ev"></p>
+      <div class="links" id="nc-links"></div>
+      <div class="hint">Click a node · drag to rotate · scroll to zoom</div>
+    </aside>
+    <div class="obs-caption">Skills Brain v3 · 27 skills · 6 domains</div>
+  </div>
+</section>
+<section class="sec wrap" aria-labelledby="dom-title" style="padding-top:72px">
+  <div class="sec-head"><div><div class="eyebrow">At a glance</div><h2 id="dom-title">Six domains, no repeats.</h2></div><p>Overlapping items from the earlier map were merged so each skill appears once, with one line of evidence.</p></div>
+  <div class="domain-grid"><article class="card domain-card reveal"><div class="mono"><i style="background:#D7C4A3"></i>Domain 01</div><h3>Learning design</h3><p>Adult learning principles, instructional design, curriculum &amp; assessment, blended learning, evaluation.</p></article><article class="card domain-card reveal"><div class="mono"><i style="background:#E8B84A"></i>Domain 02</div><h3>Teaching &amp; facilitation</h3><p>Training since 2005, lecturer and staff enablement, adult-education qualifications, English &amp; Mandarin.</p></article><article class="card domain-card reveal"><div class="mono"><i style="background:#E07A5F"></i>Domain 03</div><h3>Media &amp; e-learning</h3><p>Video production, Storyline / SCORM e-learning, storyboarding, multimedia and the Adobe suite.</p></article><article class="card domain-card reveal"><div class="mono"><i style="background:#6F9BD8"></i>Domain 04</div><h3>Learning technology</h3><p>LMS administration, D2L-to-Canvas migration support, virtual classrooms, edtech evaluation.</p></article><article class="card domain-card reveal"><div class="mono"><i style="background:#4EA8A0"></i>Domain 05</div><h3>AI in learning</h3><p>Led the AI Chatbot for Learning; 2026 study in generative, agentic and educator-focused AI.</p></article><article class="card domain-card reveal"><div class="mono"><i style="background:#8B93A7"></i>Domain 06</div><h3>Growing next</h3><p>Learning analytics, Python &amp; data, service design, and more direct lecturing practice.</p></article></div>
+</section>
+</main>
+<footer class="site-footer" id="contact">
+  <div class="wrap foot-main">
+    <h2>Let’s design something <em>people finish.</em></h2>
+    <div class="foot-links">
+      <a class="mail" href="mailto:tanbingjie@gmail.com">tanbingjie@gmail.com</a>
+      <nav aria-label="Footer"><a href="index.html">Home</a><a href="work.html">Work</a><a href="studio.html">Studio</a><a href="skills.html">Skills</a><a href="credentials.html">Credentials</a></nav>
+    </div>
+  </div>
+  <div class="wrap foot-base"><span>© 2026 Tan Bing Jie · Learning Design Studio · Singapore</span><span>Principal Learning Designer · 15+ Years in Learning &amp; Instructional Design</span></div>
+</footer>
+<script src="js/site.js"></script>
+<script src="assets/vendor/three.min.js"></script>
+<script src="js/skills.js"></script>
+</body>
+</html>
