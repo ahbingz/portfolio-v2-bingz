@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en-SG">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio Walkthrough · Tan Bing Jie</title>
+<meta name="description" content="An interactive 3D learning design studio and a 3-step illustrative seminar walkthrough by Tan Bing Jie.">
+<meta name="theme-color" content="#F7F4EE">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' fill='none' stroke='%23181C24' stroke-width='3'/%3E%3Crect x='11' y='11' width='10' height='10' fill='%239A7442'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Outfit:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <a class="brand" href="index.html" aria-label="Learning Design Studio, Tan Bing Jie — home">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-text"><strong>Learning Design Studio</strong><small>Tan Bing Jie</small></span>
+  </a>
+  <nav class="pill-nav" aria-label="Primary"><a href="work.html">Work</a><a href="studio.html" aria-current="page">Studio</a><a href="skills.html">Skills</a><a href="credentials.html">Credentials</a><a class="cta" href="#contact">Contact</a></nav>
+  <a class="header-meta" href="index.html">← Back to main</a>
+</header>
+<main id="main">
+<section class="wrap page-hero studio-hero" id="studio" aria-labelledby="studio-title">
+  <div class="hero-copy">
+    <div class="eyebrow">02 / Studio · Interactive</div>
+    <h1 id="studio-title">Studio <em>Walkthrough</em></h1>
+    <p class="lede">A sunlit 3D studio desk with four objects to explore. Each one opens part of the story: the worksheet and tablet run the classroom walkthrough below, the glass orb opens the Skills Brain, and the ledger opens the career timeline.</p>
+    <div class="object-list" role="group" aria-label="Desk objects">
+      <button class="hot-btn" type="button" data-hot="worksheet"><small>01 · Worksheet</small>Lecturer’s worksheet</button>
+      <button class="hot-btn" type="button" data-hot="tablet"><small>02 · Tablet</small>Student activity</button>
+      <button class="hot-btn" type="button" data-hot="orb"><small>03 · Glass orb</small>Skills Brain →</button>
+      <button class="hot-btn" type="button" data-hot="ledger"><small>04 · Ledger</small>Career timeline →</button>
+    </div>
+  </div>
+  <div class="desk-stage">
+    <div id="studio-canvas" role="img" aria-label="Interactive 3D sunlit studio desk with a worksheet, a learning tablet, a glass orb and a ledger. Drag to orbit, click an object, or use the arrow keys."></div>
+    <div class="webgl-fallback" id="webgl-fallback"><div class="fallback-desk" aria-hidden="true"></div></div>
+    <div class="hot-labels" id="hot-labels">
+      <button class="hot-label" data-hot="worksheet" type="button">01 Lecturer's Worksheet</button>
+      <button class="hot-label" data-hot="tablet" type="button">02 Learning Tablet</button>
+      <button class="hot-label" data-hot="orb" type="button">Skills Brain</button>
+      <button class="hot-label" data-hot="ledger" type="button">Career Ledger</button>
+    </div>
+    <p class="hero-caption">Drag to orbit · Click an object · Arrow keys to turn</p>
+  </div>
+</section>
+
+<section class="sec wrap" id="walkthrough" aria-labelledby="wt-title" style="padding-top:72px">
+  <div class="sec-head">
+    <div><div class="eyebrow">Illustrative seminar scenario</div><h2 id="wt-title">From a dense worksheet to a room that hears quieter students.</h2></div>
+    <p>A generic higher-education seminar scenario — not a real class, and not institutional data. Move through the three views, try the activity (or tap a sample), then see how a lecturer can use what was written.</p>
+  </div>
+  <span class="scenario-flag">Illustrative scenario · demo figures only</span>
+    <div class="studio-shell">
+      <div class="switcher" role="tablist" aria-label="Walkthrough steps">
+        <div class="pill" id="step-pill"></div>
+        <button type="button" role="tab" aria-selected="true" aria-controls="panel-1" id="tab-1" data-step="1">01 Lecturer's Worksheet</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="panel-2" id="tab-2" data-step="2">02 Student Activity</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="panel-3" id="tab-3" data-step="3">03 Lecturer Insights</button>
+      </div>
+
+      <div class="viewport-row">
+        <div class="viewport">
+          <div class="panel active" id="panel-1" role="tabpanel" aria-labelledby="tab-1">
+            <article class="paper">
+              <div class="mono dim">Seminar 04 · Professional learning</div>
+              <h3>Giving feedback that changes practice</h3>
+              <p class="meta">Pre-seminar worksheet · illustrative example</p>
+              <span class="anno a1">Dense text wall</span>
+              <span class="anno a2">Only 3 vocal students respond</span>
+              <span class="anno a3">No visibility into quiet learners</span>
+              <p>Adult learners often report that feedback arrives too late, too generic, or too detached from the work they must improve. Come to the seminar having read the article and the two workplace vignettes. Be prepared to discuss what “effective feedback” means in professional learning, and how a facilitator should respond when learners become defensive.</p>
+              <ul>
+                <li>What distinguishes feedback that changes practice from feedback that is merely received?</li>
+                <li>When should feedback be immediate, and when should it be delayed?</li>
+                <li>How might power, culture, or confidence shape whether a learner can use the feedback they are given?</li>
+              </ul>
+              <button class="btn pri" type="button" data-go-step="2">Transform into Active Learning →</button>
+            </article>
+          </div>
+
+          <div class="panel" id="panel-2" role="tabpanel" aria-labelledby="tab-2" hidden>
+            <article class="activity">
+              <div class="mono" style="color:#1F7A73">02 / Student activity · before the seminar</div>
+              <h3>Take a stance before we discuss</h3>
+              <p class="help">Choose the stance closest to your view, then add one sentence. Submit before the seminar so the room can start from the writing, not from the loudest voice. Busy? Tap a sample chip — it fills and submits for you.</p>
+              <div class="stances" role="group" aria-label="Choose a stance">
+                <button class="stance" type="button" data-stance="immediate" aria-pressed="false"><strong>Immediate</strong><span>Feedback should arrive while the work is still warm.</span></button>
+                <button class="stance" type="button" data-stance="delayed" aria-pressed="false"><strong>Delayed</strong><span>Learners need space to notice before they are told.</span></button>
+                <button class="stance" type="button" data-stance="depends" aria-pressed="false"><strong>It depends</strong><span>Timing should follow the task and the learner.</span></button>
+              </div>
+              <label class="help" for="reply" style="display:block;margin-top:14px;margin-bottom:0">Your one-sentence response</label>
+              <textarea id="reply" class="reply" maxlength="280" placeholder="One sentence from your experience or reading…"></textarea>
+              <div class="chips" aria-label="One-tap sample replies">
+                <button class="chip" type="button" data-chip="immediate" data-text="I learn fastest when comments arrive before I have moved on to the next task.">Use sample: immediate</button>
+                <button class="chip" type="button" data-chip="delayed" data-text="If I am given a moment to review my own work first, I can actually hear the feedback.">Use sample: delayed</button>
+                <button class="chip" type="button" data-chip="depends" data-text="For routine skills I want notes at once; for messy judgement calls, I need time to think.">Use sample: it depends</button>
+              </div>
+              <button class="btn teal" type="button" id="submit-activity">Submit and see the room →</button>
+              <div class="peer-wall" id="peer-wall" aria-live="polite"></div>
+            </article>
+          </div>
+
+          <div class="panel" id="panel-3" role="tabpanel" aria-labelledby="tab-3" hidden>
+            <div class="insights">
+              <article class="block">
+                <div class="mono dim">01 / Participation pulse</div>
+                <h3>Who has written in</h3>
+                <div class="pulse-num" id="pulse-num">24 <span>/ 26 submitted</span></div>
+                <p class="amber-callout" id="amber-callout">2 first-time contributors have written ideas ready — invite the writing, not the person, into the room.</p>
+                <p class="demo-flag">Illustrative demo figures, not institutional results.</p>
+              </article>
+              <article class="block">
+                <div class="mono dim">02 / Theme clusters</div>
+                <h3>What the writing is grouping around</h3>
+                <div class="clusters" id="clusters"></div>
+              </article>
+              <article class="block">
+                <div class="mono dim">03 / Facilitator next move</div>
+                <h3>A cold-call-free invitation</h3>
+                <p class="prompt-box" id="facilitator-prompt"></p>
+              </article>
+              <button class="btn" type="button" data-go-step="2">← Back to the student activity</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="design-note" aria-label="Pedagogical design note">
+          <div class="mono dim">Design note</div>
+          <div class="note-body on" data-note="1">
+            <h3>Name the problem on the page</h3>
+            <p>A take-home worksheet that only lives in live discussion rewards the students who already speak. The margin notes mark the design problem — not a failing lecturer — and show why the activity has to change before the seminar begins.</p>
+          </div>
+          <div class="note-body" data-note="2">
+            <h3>Lower the cost of entering</h3>
+            <p>A short stance plus one sentence gives every learner a visible artefact, including those who rarely speak. The 1-tap sample is for reviewers; in a real class, the writing would be the student’s own. Either way, the room starts from what was written, not from who is first to raise a hand.</p>
+          </div>
+          <div class="note-body" data-note="3">
+            <h3>Prepare, don’t expose</h3>
+            <p>The lecturer view is for preparation, not surveillance. Themes and a scripted invitation let a quieter student’s written idea enter the discussion without a cold call. That is the move: design the room so contribution does not depend on who is already vocal.</p>
+          </div>
+        </aside>
+      </div>
+
+      <div class="step-strip">
+        <button class="strip-item" type="button" data-step="1" aria-current="step">
+          <div class="idx">01 / Worksheet</div>
+          <p>See the dense brief a lecturer might hand out.</p>
+        </button>
+        <button class="strip-item" type="button" data-step="2">
+          <div class="idx">02 / Student activity</div>
+          <p>Try the transformed pre-seminar task.</p>
+        </button>
+        <button class="strip-item" type="button" data-step="3">
+          <div class="idx">03 / Lecturer insights</div>
+          <p>Use the writing to invite quieter voices.</p>
+        </button>
+      </div>
+    </div>
+
+</section>
+</main>
+<footer class="site-footer" id="contact">
+  <div class="wrap foot-main">
+    <h2>Let’s design something <em>people finish.</em></h2>
+    <div class="foot-links">
+      <a class="mail" href="mailto:tanbingjie@gmail.com">tanbingjie@gmail.com</a>
+      <nav aria-label="Footer"><a href="index.html">Home</a><a href="work.html">Work</a><a href="studio.html">Studio</a><a href="skills.html">Skills</a><a href="credentials.html">Credentials</a></nav>
+    </div>
+  </div>
+  <div class="wrap foot-base"><span>© 2026 Tan Bing Jie · Learning Design Studio · Singapore</span><span>Principal Learning Designer · 15+ Years in Learning &amp; Instructional Design</span></div>
+</footer>
+<script src="js/site.js"></script>
+<script src="assets/vendor/three.min.js"></script>
+<script src="js/studio.js"></script>
+</body>
+</html>
