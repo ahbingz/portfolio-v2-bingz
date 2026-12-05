@@ -6,7 +6,8 @@ mockups (`/workspace/portfolio_v3_mockups/`) and `portfolio_v2/visual_direction.
 | Page | What it is |
 |---|---|
 | `index.html` | Landing: hero (real portrait → interactive 3D studio avatar), positioning strip, four room cards, footer |
-| `work.html` | Eight case studies with theme filters, ADDIE practice, career timeline 2005 – present |
+| `work.html` | Eight professional case studies with theme filters, a personal-project card (Sydney Sky), ADDIE practice, career timeline 2005 – present |
+| `sydney-sky.html` | Personal case study: Sydney Sky, a 3D trip planner of floating islands (no live embed) |
 | `studio.html` | Three.js sunlit studio desk (4 clickable objects) + 3-step illustrative seminar walkthrough |
 | `skills.html` | Trimmed Skills Brain: 27 skills, 6 domains, in the dark observatory frame |
 | `credentials.html` | "Decorated General": 3D avatar with 5 ribbons (2026 AI credentials), DACE pin, career shoulder bars |

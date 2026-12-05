@@ -565,3 +565,32 @@ a.header-meta:hover { color: var(--bronze); }
   .leader { font-size: 10px; padding: 4px 6px; }
   .loupe-cap { font-size: 9px; }
 }
+
+/* ==========================================================================
+   SYDNEY SKY case study + personal-project group
+   ========================================================================== */
+.case-group[hidden] { display: none; }
+#personal, #cases, #practice, #timeline, #work-filters, .study section[id] { scroll-margin-top: 96px; }
+@media (max-width: 720px) {
+  #personal, #cases, #practice, #timeline, #work-filters, .study section[id] { scroll-margin-top: 128px; }
+}
+.case-body .tags { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.case-body .tags .btn { margin-left: auto; padding: 7px 14px; font-size: 13px; }
+.study-hero { display: grid; grid-template-columns: minmax(280px, 1.15fr) minmax(240px, 0.85fr); gap: 36px; align-items: center; }
+.study-hero .jump { margin-top: 22px; }
+.study-stage { position: relative; height: 280px; overflow: hidden; background: radial-gradient(ellipse at 50% 40%, #FFFDF8, #EFE9DC 72%); }
+#island-canvas { display: block; width: 100%; height: 100%; }
+.study-stage .hero-caption { position: absolute; bottom: 12px; left: 12px; right: 12px; z-index: 2; text-align: center; color: var(--caption); font-family: var(--mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; pointer-events: none; }
+.study { max-width: 72ch; padding: 12px 0 72px; }
+.study section { padding: 28px 0; border-top: 1px solid var(--line); }
+.study h2 { font-size: clamp(26px, 2.6vw, 34px); margin-bottom: 14px; }
+.study p, .study li { font-size: 16px; color: var(--body); line-height: 1.65; }
+.study p + p { margin-top: 12px; }
+.study ol, .study ul { margin-top: 14px; padding-left: 22px; display: grid; gap: 8px; }
+.study li strong, .study li b { color: var(--ink); font-weight: 600; }
+.study-back { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--line); }
+@media (max-width: 1023px) {
+  .study-hero { grid-template-columns: 1fr; }
+  .study-stage { height: 220px; }
+  .case-body .tags .btn { margin-left: 0; }
+}
