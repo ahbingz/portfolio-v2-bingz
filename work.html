@@ -27,16 +27,41 @@
 <section class="wrap page-hero">
   <div class="eyebrow">01 / Work · Case studies &amp; career</div>
   <h1>Work &amp; <em>Case Studies</em></h1>
-  <p class="lede">Eight pieces of work, from the current role back to the classroom foundation — each told as a short editorial case study: the challenge, the approach, what I did, and the lesson.</p>
-  <nav class="jump" aria-label="On this page"><a href="#cases">Case studies</a><a href="#practice">How the work moves (ADDIE)</a><a href="#timeline">Career timeline</a><a href="credentials.html">Credentials →</a></nav>
+  <p class="lede">Eight professional case studies, from the current role back to the classroom foundation, plus a personal project — each told as a short editorial case study: the challenge, the approach, what I did, and the lesson.</p>
+  <nav class="jump" aria-label="On this page"><a href="#personal">Personal projects</a><a href="#cases">Case studies</a><a href="#practice">How the work moves (ADDIE)</a><a href="#timeline">Career timeline</a><a href="credentials.html">Credentials →</a></nav>
 </section>
 
-<section class="sec wrap" id="cases" aria-labelledby="cases-title" style="padding-top:56px">
+<section class="sec wrap" id="work-filters" style="padding-top:56px;padding-bottom:0">
+  <div class="filters" role="group" aria-label="Filter case studies"><button type="button" data-filter="all" aria-pressed="true">All work</button><button type="button" data-filter="personal" aria-pressed="false">Personal project</button><button type="button" data-filter="ai" aria-pressed="false">AI &amp; chatbots</button><button type="button" data-filter="curriculum" aria-pressed="false">Curriculum &amp; assessment</button><button type="button" data-filter="media" aria-pressed="false">Video &amp; e-learning</button><button type="button" data-filter="lms" aria-pressed="false">LMS &amp; platforms</button><button type="button" data-filter="facilitation" aria-pressed="false">Training &amp; facilitation</button></div>
+  <p class="dim" id="case-count" aria-live="polite" style="margin-top:12px;font-size:13px"></p>
+</section>
+
+<section class="sec wrap case-group" id="personal" aria-labelledby="personal-title" style="padding-top:8px">
+  <div class="sec-head">
+    <div><div class="eyebrow">Personal projects</div><h2 id="personal-title">Built on my own time.</h2></div>
+    <p>A self-initiated piece, separate from employer work. Open the card, then read the full case study.</p>
+  </div>
+  <div class="cases">
+    <details class="card case" data-cat="personal" open>
+      <summary>
+        <span class="num">Personal project<span>Side project</span></span>
+        <span><h3>Sydney Sky</h3><p>A 3D trip planner for a family of four — a world of floating islands you can fly around.</p><span class="role-pill">Personal project</span></span>
+        <span class="chev" aria-hidden="true">+</span>
+      </summary>
+      <div class="case-body">
+        <div><h4>The piece</h4><p>I hate planning holidays, so I turned a car-free trip for a family of four into a world you can fly around. Sydney Sky is a toy-box of floating low-poly islands: click one to see what's nearby, press Enter for a detailed scene, and ride along with moving trains, buses and ferries. I built it with Claude and Three.js, one plain-language request at a time.</p></div>
+        <div><h4>What it shows</h4><p>Learning design in the small: an overview first, detail on demand, and a clear path from “where am I” to “how do I get there”. I directed the build in plain language, one feature at a time, and judged each result — AI wrote the 3D, I set the vision.</p></div>
+        <div class="tags"><span class="tag-chip">Learning design</span><span class="tag-chip">AI collaboration</span><span class="tag-chip">Three.js</span><span class="tag-chip">Experience design</span><a class="btn" href="sydney-sky.html">Read the case study <span aria-hidden="true">→</span></a></div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section class="sec wrap case-group" id="cases" aria-labelledby="cases-title" style="padding-top:28px">
   <div class="sec-head">
     <div><div class="eyebrow">Selected work</div><h2 id="cases-title">Case studies, in context.</h2></div>
-    <p>Filter by theme, then open a case. Role pills show what I led and what I supported.</p>
+    <p>Role pills show what I led and what I supported.</p>
   </div>
-  <div class="filters" role="group" aria-label="Filter case studies"><button type="button" data-filter="all" aria-pressed="true">All work</button><button type="button" data-filter="ai" aria-pressed="false">AI &amp; chatbots</button><button type="button" data-filter="curriculum" aria-pressed="false">Curriculum &amp; assessment</button><button type="button" data-filter="media" aria-pressed="false">Video &amp; e-learning</button><button type="button" data-filter="lms" aria-pressed="false">LMS &amp; platforms</button><button type="button" data-filter="facilitation" aria-pressed="false">Training &amp; facilitation</button></div>
   <div class="cases" id="case-list">
     <details class="card case" data-cat="ai" open>
       <summary>
@@ -151,7 +176,6 @@
       </div>
     </details>
   </div>
-  <p class="dim" id="case-count" aria-live="polite" style="margin-top:12px;font-size:13px"></p>
 </section>
 
 <section class="sec wrap" id="practice" aria-labelledby="practice-title">
@@ -183,12 +207,16 @@
 <script src="js/site.js"></script>
 <script>
 (function () {
-  var btns = document.querySelectorAll("[data-filter]"), cases = document.querySelectorAll(".case"), count = document.getElementById("case-count");
+  var btns = document.querySelectorAll("[data-filter]"), cases = document.querySelectorAll(".case"), groups = document.querySelectorAll(".case-group"), count = document.getElementById("case-count");
   function apply(f) {
     var n = 0;
     btns.forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-filter") === f ? "true" : "false"); });
     cases.forEach(function (c) { var on = f === "all" || c.getAttribute("data-cat") === f; c.hidden = !on; if (on) n++; });
-    count.textContent = "Showing " + n + " of " + cases.length + " case studies";
+    groups.forEach(function (g) {
+      var any = Array.prototype.some.call(g.querySelectorAll(".case"), function (c) { return !c.hidden; });
+      g.hidden = !any;
+    });
+    if (count) count.textContent = "Showing " + n + " of " + cases.length + " case studies";
   }
   btns.forEach(function (b) { b.addEventListener("click", function () { apply(b.getAttribute("data-filter")); }); });
   apply("all");

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en-SG">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sydney Sky · Case study · Tan Bing Jie</title>
+<meta name="description" content="Sydney Sky is a personal project: a 3D trip planner of floating low-poly islands, built with Claude and Three.js for a car-free trip with a family of four.">
+<meta name="theme-color" content="#F7F4EE">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' fill='none' stroke='%23181C24' stroke-width='3'/%3E%3Crect x='11' y='11' width='10' height='10' fill='%239A7442'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Outfit:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <a class="brand" href="index.html" aria-label="Learning Design Studio, Tan Bing Jie — home">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-text"><strong>Learning Design Studio</strong><small>Tan Bing Jie</small></span>
+  </a>
+  <nav class="pill-nav" aria-label="Primary"><a href="work.html" aria-current="page">Work</a><a href="studio.html">Studio</a><a href="skills.html">Skills</a><a href="credentials.html">Credentials</a><a class="cta" href="#contact">Contact</a></nav>
+  <a class="header-meta" href="work.html">← Back to work</a>
+</header>
+<main id="main">
+<section class="wrap page-hero study-hero">
+  <div>
+    <div class="eyebrow">Personal project · Case study</div>
+    <h1>Sydney <em>Sky</em></h1>
+    <p class="lede">I hate planning holidays, so I turned a car-free trip for a family of four into a world you can fly around. Sydney Sky is a toy-box of floating low-poly islands: click one to see what's nearby, press Enter for a detailed scene, and ride along with moving trains, buses and ferries. I built it with Claude and Three.js, one plain-language request at a time.</p>
+    <nav class="jump" aria-label="On this page"><a href="#problem">Problem</a><a href="#origin">How the idea came about</a><a href="#requests">What I asked for</a><a href="#does">What the page does</a><a href="#decisions">Design decisions</a><a href="#learned">What I learned</a></nav>
+  </div>
+  <div class="study-stage card" id="island-stage" aria-hidden="true">
+    <canvas id="island-canvas"></canvas>
+    <p class="hero-caption">A decorative sketch of floating islands — not the live planner</p>
+  </div>
+</section>
+
+<article class="wrap study">
+  <section id="problem" class="reveal">
+    <h2>Problem</h2>
+    <p>A plan for a car-free trip with a family of four is usually a long list: which train, which bus, how many stops, what to eat, what to buy, what to do if it rains. I may know the plan on paper, but that does not mean it makes sense to anyone else, especially visual people and non-planners.</p>
+  </section>
+
+  <section id="origin" class="reveal">
+    <h2>How the idea came about</h2>
+    <p>While experimenting with AI, I kept coming across Three.js low-poly worlds like floating islands. I always loved the idea of using them, but I did not know how. Then I built my own 3D AI agent dashboard in Three.js. That showed me it was within reach, and I wanted to explore what else I could do with it.</p>
+    <p>A holiday I was already planning became the test. I was thinking: wouldn’t it be interesting if I could make an interactive map walk-through of where I will be going — and wouldn’t that make planning and navigating the holiday more fun?</p>
+  </section>
+
+  <section id="requests" class="reveal">
+    <h2>What I asked for</h2>
+    <p>Each request added one feature, in plain language, the way a learner asks for the next thing.</p>
+    <ol>
+      <li>Click an island to see nearby food, shops and attractions.</li>
+      <li>Click hotels and attractions for information.</li>
+      <li>Show the season, a calendar and the time, plus shopping centres.</li>
+      <li>Show the main attraction, what is worth buying, and shops for the family.</li>
+      <li>Zoom in, and show the mode of transport for each place.</li>
+      <li>A snow idea. The destination does not get snow in that season, so it became an optional fun toggle, labelled as such.</li>
+      <li>Which train line, which bus number, how many stops, with a moving train or bus.</li>
+      <li>An Enter button that opens a separate, far more detailed scene for each island, while the overview stays simple.</li>
+      <li>A ride-along camera that follows the vehicle.</li>
+      <li>A small side island, Further afield, for optional ideas, kept apart so it does not confuse the main plan.</li>
+    </ol>
+  </section>
+
+  <section id="does" class="reveal">
+    <h2>What the page does</h2>
+    <ul>
+      <li>Five islands for the legs of the trip: arrival, a stay inland, a mountains day, the city, and a side island for optional ideas.</li>
+      <li>Info cards for each place, with what it is, cost, how to get there, and tips for the family.</li>
+      <li>Journeys between islands with stops listed, and a ride-along camera.</li>
+      <li>A detailed scene per island, with roads and moving trains, buses and ferries.</li>
+      <li>Season, clock, calendar, a night mode, and an optional snow mode.</li>
+    </ul>
+  </section>
+
+  <section id="decisions" class="reveal">
+    <h2>Design decisions</h2>
+    <ul>
+      <li><strong>Two levels of detail.</strong> The overview stays light; the detail lives behind Enter, so the first view stays readable.</li>
+      <li><strong>Honest about what is checked.</strong> Cards separate facts from estimates, and say when a fact rests on a single listing. Routes are schematic, not to scale.</li>
+      <li><strong>Options kept apart.</strong> Suggestions outside the plan live on their own island, so they do not confuse the main route.</li>
+      <li><strong>Plain-language direction.</strong> I can code the basics and troubleshoot existing code, but 3D is not my strength. I directed the build one feature at a time, reviewed each result, and set the vision; AI wrote the 3D.</li>
+    </ul>
+  </section>
+
+  <section id="learned" class="reveal">
+    <h2>What I learned</h2>
+    <ul>
+      <li>AI bridged the gap between my idea and a working 3D world.</li>
+      <li>Experimenting opens up possibilities after a successful try.</li>
+      <li>Knowing what I want, and verifying the AI’s output against it, is the real skill.</li>
+      <li>Knowing what I want comes from seeing what is possible.</li>
+      <li>Continuous learning widens what I can create.</li>
+    </ul>
+  </section>
+
+  <p class="study-back"><a class="btn" href="work.html">← Back to work</a></p>
+</article>
+</main>
+<footer class="site-footer" id="contact">
+  <div class="wrap foot-main">
+    <h2>Let’s design something <em>people finish.</em></h2>
+    <div class="foot-links">
+      <a class="mail" href="mailto:tanbingjie@gmail.com">tanbingjie@gmail.com</a>
+      <nav aria-label="Footer"><a href="index.html">Home</a><a href="work.html">Work</a><a href="studio.html">Studio</a><a href="skills.html">Skills</a><a href="credentials.html">Credentials</a></nav>
+    </div>
+  </div>
+  <div class="wrap foot-base"><span>© 2026 Tan Bing Jie · Learning Design Studio · Singapore</span><span>Principal Learning Designer · 15+ Years in Learning &amp; Instructional Design</span></div>
+</footer>
+<script src="js/site.js"></script>
+<script src="assets/vendor/three.min.js"></script>
+<script src="js/sydney-sky.js"></script>
+</body>
+</html>
