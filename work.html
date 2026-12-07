@@ -27,8 +27,8 @@
 <section class="wrap page-hero">
   <div class="eyebrow">01 / Work · Case studies &amp; career</div>
   <h1>Work &amp; <em>Case Studies</em></h1>
-  <p class="lede">Eight professional case studies, from the current role back to the classroom foundation, plus a personal project — each told as a short editorial case study: the challenge, the approach, what I did, and the lesson.</p>
-  <nav class="jump" aria-label="On this page"><a href="#personal">Personal projects</a><a href="#cases">Case studies</a><a href="#practice">How the work moves (ADDIE)</a><a href="#timeline">Career timeline</a><a href="credentials.html">Credentials →</a></nav>
+  <p class="lede">Eight professional case studies, from the current role back to the classroom foundation, plus a personal project and six videos I designed and produced. Case studies follow the same shape: the challenge, the approach, what I did, and the lesson.</p>
+  <nav class="jump" aria-label="On this page"><a href="#personal">Personal projects</a><a href="#videos">Video &amp; e-learning</a><a href="#cases">Case studies</a><a href="#practice">How the work moves (ADDIE)</a><a href="#timeline">Career timeline</a><a href="credentials.html">Credentials →</a></nav>
 </section>
 
 <section class="sec wrap" id="work-filters" style="padding-top:56px;padding-bottom:0">
@@ -54,6 +54,92 @@
         <div class="tags"><span class="tag-chip">Learning design</span><span class="tag-chip">AI collaboration</span><span class="tag-chip">Three.js</span><span class="tag-chip">Experience design</span><a class="btn" href="sydney-sky.html">Read the case study <span aria-hidden="true">→</span></a></div>
       </div>
     </details>
+  </div>
+</section>
+
+
+<section class="sec wrap case-group" id="videos" aria-labelledby="videos-title" style="padding-top:28px">
+  <div class="sec-head">
+    <div><div class="eyebrow">Video &amp; e-learning production</div><h2 id="videos-title">Learning media I designed and produced.</h2></div>
+    <p>Short explainers and training videos, grouped by subject. Each piece plays on this page.</p>
+  </div>
+
+  <div class="video-group">
+    <h3>AI literacy</h3>
+    <div class="video-grid">
+      <article class="card case video-card" data-cat="media">
+        <video controls preload="none" poster="videos/v1-ai-prompts.jpg" aria-label="Crafting Effective AI Prompts">
+          <source src="videos/v1-ai-prompts.mp4" type="video/mp4">
+        </video>
+        <div class="v-meta">
+          <div class="dur">1:07</div>
+          <h3>Crafting Effective AI Prompts</h3>
+          <p>Designed and produced a short explainer on writing AI prompts with clarity, specificity and context.</p>
+        </div>
+      </article>
+      <article class="card case video-card" data-cat="media">
+        <video controls preload="none" poster="videos/v2-digital-education.jpg" aria-label="The Future of Digital Education">
+          <source src="videos/v2-digital-education.mp4" type="video/mp4">
+        </video>
+        <div class="v-meta">
+          <div class="dur">1:46</div>
+          <h3>The Future of Digital Education</h3>
+          <p>Designed and produced a montage on moving from passive viewing to interactive learning.</p>
+        </div>
+      </article>
+      <article class="card case video-card" data-cat="media">
+        <video controls preload="none" poster="videos/v3-street-talk-ai.jpg" aria-label="Street Talk: Understanding AI">
+          <source src="videos/v3-street-talk-ai.mp4" type="video/mp4">
+        </video>
+        <div class="v-meta">
+          <div class="dur">1:06</div>
+          <h3>Street Talk: Understanding AI</h3>
+          <p>Designed and produced a street-interview-style explainer, made entirely with AI-generated video, to introduce AI in everyday language.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <div class="video-group">
+    <h3>Trade training</h3>
+    <div class="video-grid cols-2">
+      <article class="card case video-card" data-cat="media">
+        <video controls preload="none" poster="videos/v4-incoterms-2020.jpg" aria-label="Incoterms 2020: A Comprehensive Guide">
+          <source src="videos/v4-incoterms-2020.mp4" type="video/mp4">
+        </video>
+        <div class="v-meta">
+          <div class="dur">7:37</div>
+          <h3>Incoterms 2020: A Comprehensive Guide</h3>
+          <p>Designed and produced a structured walk-through of the 11 ICC Incoterms for self-paced trade training.</p>
+        </div>
+      </article>
+      <article class="card case video-card" data-cat="media">
+        <video controls preload="none" poster="videos/v5-importers-guide.jpg" aria-label="Importer’s Guide to Incoterms">
+          <source src="videos/v5-importers-guide.mp4" type="video/mp4">
+        </video>
+        <div class="v-meta">
+          <div class="dur">2:05</div>
+          <h3>Importer’s Guide to Incoterms</h3>
+          <p>Designed and produced a short guide to Incoterms from an importer’s view, covering cost and risk transfer.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <div class="video-group">
+    <h3>Teaching explainers</h3>
+    <div class="video-grid cols-1">
+      <article class="card case video-card" data-cat="media">
+        <video controls preload="none" poster="videos/v6-calculus-extrema.jpg" aria-label="Calculus Explainer: Finding Relative Extrema">
+          <source src="videos/v6-calculus-extrema.mp4" type="video/mp4">
+        </video>
+        <div class="v-meta">
+          <div class="dur">6:29</div>
+          <h3>Calculus Explainer: Finding Relative Extrema</h3>
+          <p>Designed and produced an animated, step-by-step walk-through of the first and second derivative tests.</p>
+        </div>
+      </article>
+    </div>
   </div>
 </section>
 
@@ -216,10 +302,16 @@
       var any = Array.prototype.some.call(g.querySelectorAll(".case"), function (c) { return !c.hidden; });
       g.hidden = !any;
     });
-    if (count) count.textContent = "Showing " + n + " of " + cases.length + " case studies";
+    if (count) count.textContent = "Showing " + n + " of " + cases.length + " items";
   }
   btns.forEach(function (b) { b.addEventListener("click", function () { apply(b.getAttribute("data-filter")); }); });
   apply("all");
+  var vids = document.querySelectorAll("#videos video");
+  vids.forEach(function (v) {
+    v.addEventListener("play", function () {
+      vids.forEach(function (o) { if (o !== v) o.pause(); });
+    });
+  });
 })();
 </script>
 </body>
