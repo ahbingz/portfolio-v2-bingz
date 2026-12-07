@@ -570,9 +570,9 @@ a.header-meta:hover { color: var(--bronze); }
    SYDNEY SKY case study + personal-project group
    ========================================================================== */
 .case-group[hidden] { display: none; }
-#personal, #cases, #practice, #timeline, #work-filters, .study section[id] { scroll-margin-top: 96px; }
+#personal, #videos, #cases, #practice, #timeline, #work-filters, .study section[id] { scroll-margin-top: 96px; }
 @media (max-width: 720px) {
-  #personal, #cases, #practice, #timeline, #work-filters, .study section[id] { scroll-margin-top: 128px; }
+  #personal, #videos, #cases, #practice, #timeline, #work-filters, .study section[id] { scroll-margin-top: 128px; }
 }
 .case-body .tags { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .case-body .tags .btn { margin-left: auto; padding: 7px 14px; font-size: 13px; }
@@ -593,4 +593,37 @@ a.header-meta:hover { color: var(--bronze); }
   .study-hero { grid-template-columns: 1fr; }
   .study-stage { height: 220px; }
   .case-body .tags .btn { margin-left: 0; }
+}
+
+/* ==========================================================================
+   Video & e-learning production samples
+   ========================================================================== */
+.video-group { margin-top: 32px; }
+.video-group:first-of-type { margin-top: 8px; }
+.video-group > h3 {
+  font-family: var(--mono); font-size: 11px; font-weight: 500;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--bronze);
+  margin-bottom: 14px;
+}
+.video-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.video-grid.cols-2 { grid-template-columns: repeat(2, 1fr); max-width: calc((100% - 16px) * 2 / 3 + 16px); }
+.video-grid.cols-1 { grid-template-columns: minmax(240px, 1fr); max-width: calc((100% - 32px) / 3); }
+.video-card { padding: 0; }
+.video-card video {
+  width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain;
+  display: block; background: var(--ink); vertical-align: middle;
+}
+.video-card .v-meta { padding: 16px 18px 20px; }
+.video-card .v-meta .dur {
+  font-family: var(--mono); font-size: 10px; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--bronze);
+}
+.video-card .v-meta h3 { font-size: 18px; margin-top: 6px; }
+.video-card .v-meta p { font-size: 14px; color: var(--body); margin-top: 6px; line-height: 1.5; }
+@media (max-width: 1023px) {
+  .video-grid, .video-grid.cols-2 { grid-template-columns: repeat(2, 1fr); max-width: none; }
+  .video-grid.cols-1 { max-width: calc((100% - 16px) / 2); }
+}
+@media (max-width: 720px) {
+  .video-grid, .video-grid.cols-2, .video-grid.cols-1 { grid-template-columns: 1fr; max-width: none; }
 }
